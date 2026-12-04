@@ -175,6 +175,123 @@ def _code_in_row(text: str, ref: RefData, taken: list[tuple[int, int]]):
     return None
 
 
+# ---------------------------------------------------------------------------
+# Layout-aware summary-box reader (Path A).
+#
+# Many EOBs print their headline totals not as "label: value" on one line, but as a box with
+# the column labels on one line and the dollar amounts on the line below. The line-by-line and
+# same-line readers cannot see that vertical relationship. This reader uses the horizontal
+# position already encoded in each line (OCR / the PDF text layer emit wide column gaps as
+# runs of spaces) to associate each label with the amount that sits under or beside it.
+#
+# It extracts no amount it cannot place in a column, and it never invents a value; a missing
+# field stays missing, to be filled by the user. Callers may cross-check the result with
+# arithmetic (allowed = plan paid + patient responsibility) before relying on it.
+# ---------------------------------------------------------------------------
+EOB_SUMMARY_LABELS = [
+    ("patient_resp_cents", re.compile(
+        r"(?:amount\s+)?you\s+(?:may\s+)?owe(?:\s+the)?(?:\s+provider)?|your\s+(?:responsibility|share|cost|portion)|"
+        r"(?:patient|member)\s+(?:responsibilit|owes?|portion|cost|share)|what\s+you\s+owe|amount\s+you\s+owe|"
+        r"your\s+out[\s-]?of[\s-]?pocket|patient\s+pays", re.I)),
+    ("plan_paid_cents", re.compile(
+        r"paid\s+by\s+(?:the\s+)?plan|plan\s+(?:paid|payment|pays)|amount\s+paid\s+by\s+plan|"
+        r"benefit(?:\s+amount)?\s+paid|(?:we|insurer|insurance|payer)\s+paid|insurance\s+payment", re.I)),
+    ("allowed_cents", re.compile(
+        r"allowed(?:\s+amount)?|eligible(?:\s+amount)?|approved(?:\s+amount)?|(?:plan\s+|negotiated\s+)?allowance|"
+        r"negotiated(?:\s+rate|\s+amount)?", re.I)),
+    ("billed_cents", re.compile(
+        r"(?:amount\s+)?billed|total\s+charges?|amount\s+charged|submitted(?:\s+charges?)?|charges?\b", re.I)),
+    ("deductible_cents", re.compile(r"deductible", re.I)),
+    ("copay_cents", re.compile(r"co-?pay(?:ment)?", re.I)),
+    ("coinsurance_cents", re.compile(r"co-?insurance", re.I)),
+]
+
+_CELL = re.compile(r"\S(?:.*?\S)?(?=\s{2,}|$)")
+
+
+def _cells(text: str) -> list[tuple[int, str]]:
+    """Split a line into column cells at runs of two or more spaces, keeping each cell's offset."""
+    return [(m.start(), m.group(0)) for m in _CELL.finditer(text)]
+
+
+def _cell_label(cell: str) -> str | None:
+    for field, pat in EOB_SUMMARY_LABELS:
+        if pat.search(cell):
+            return field
+    return None
+
+
+def eob_summary_box(lines, ref) -> dict[str, tuple[int, "OcrLine"]]:
+    """Read EOB summary totals by column. Returns field -> (cents, source_line).
+
+    Columns are matched by ORDER, never by character offset: the reader collapses every wide gap
+    to three spaces, so offsets do not line up between a label row and the value row beneath it.
+    When the columns cannot be counted off one-to-one, nothing is read from that row and the
+    field is left for the user to supply. A field seen with two different amounts is dropped."""
+    found: dict[str, tuple[int, OcrLine]] = {}
+    conflict: set[str] = set()
+
+    def record(field, cents, ln):
+        if field is None or cents is None:
+            return
+        cents = abs(cents)
+        if field in found and found[field][0] != cents:
+            conflict.add(field)
+        found.setdefault(field, (cents, ln))
+
+    for i, ln in enumerate(lines):
+        if _code_in_row(ln.text, ref, []) or find_dates(ln.text):
+            continue
+        cells = [c for _, c in _cells(ln.text)]
+        labels = [_cell_label(c) for c in cells]
+        if not any(labels):
+            continue
+        if find_money(ln.text):
+            # Same line: "Label $x" in one cell, or a label cell followed by an amount-only cell.
+            for k, (cell, field) in enumerate(zip(cells, labels)):
+                if not field:
+                    continue
+                own = find_money(cell)
+                if len(own) == 1:
+                    record(field, own[0][2], ln)
+                elif not own and k + 1 < len(cells) and not labels[k + 1]:
+                    nxt = find_money(cells[k + 1])
+                    if len(nxt) == 1:
+                        record(field, nxt[0][2], ln)
+            continue
+        # Label row above a value row: headers on this line, the amounts on the next.
+        single = len(cells) == 1  # one label alone on its line, its amount alone on the next
+        for j in range(i + 1, min(i + 3, len(lines))):
+            if _code_in_row(lines[j].text, ref, []) or find_dates(lines[j].text):
+                break
+            monies = [c for _, _, c in find_money(lines[j].text)]
+            if not monies:
+                if single:
+                    break
+                continue
+            if single and (j != i + 1 or len(lines[j].text.strip()) > 16):
+                break  # the next line is not just an amount; do not guess
+            if len(monies) != len(cells):
+                break  # columns cannot be counted off one-to-one (blank or merged cell); do not guess
+            for field, cents in zip(labels, monies):
+                record(field, cents, lines[j])
+            break
+    return {f: v for f, v in found.items() if f not in conflict}
+
+
+def eob_summary_reconciles(box: dict[str, tuple[int, object]]) -> bool | None:
+    """True/False if allowed = plan paid + patient responsibility can be checked, else None.
+
+    Used only to flag a likely misread; never to change or invent a value."""
+    try:
+        a = box["allowed_cents"][0]
+        p = box["plan_paid_cents"][0]
+        r = box["patient_resp_cents"][0]
+    except KeyError:
+        return None
+    return abs(a - (p + r)) <= 1
+
+
 _STATE_ZIP = re.compile(r"[A-Za-z]{2,},\s+[A-Z]{2}\s+\d{5}(?:-\d{4})?\b")
 MAX_LINES = 150
 

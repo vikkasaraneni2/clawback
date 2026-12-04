@@ -1,7 +1,7 @@
 // Vercel serverless port of agent-server/dist/server/index.js.
 // The browser calls this same-origin at /api/step. Set OPENAI_API_KEY in Vercel.
 // A Parley key (sk-parley-...) routes to MIT's Parley gateway automatically.
-const questions = ['same_claim','final_eob','network','amounts_reviewed','patient_paid'];
+const questions = ['same_claim','final_eob','network','amounts_reviewed','patient_paid','typed_confirmed'];
 const descriptions = {
  inspect_documents:'Read the visible pages of the bill and insurer statement.',
  reconcile_documents:'Match claims, check completeness and calculate any supported difference.',
@@ -28,7 +28,7 @@ export async function POST(request){
  let state;
  try{state=JSON.parse(raw)}catch{return new Response(null,{status:400,headers})}
  const phases={start:['inspect_documents'],read:['reconcile_documents'],checked:['prepare_request'],clarified:['prepare_request'],draft_first:['select_question'],prepared:['finish_review']};
- if(!state || !Object.hasOwn(phases,state.phase)||!Array.isArray(state.questions)||state.questions.length>5||!state.questions.every(k=>questions.includes(k))||!['unknown','ready','blocked','needs_review','incomplete'].includes(state.status))return new Response(null,{status:400,headers});
+ if(!state || !Object.hasOwn(phases,state.phase)||!Array.isArray(state.questions)||state.questions.length>6||!state.questions.every(k=>questions.includes(k))||!['unknown','ready','blocked','needs_review','incomplete'].includes(state.status))return new Response(null,{status:400,headers});
  const choices=state.phase==='checked'&&state.questions.length?['select_question','prepare_request']:phases[state.phase];
  const minute=Math.floor(Date.now()/60000);
  if(minute!==budget.minute){budget.minute=minute;budget.count=0}

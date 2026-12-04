@@ -5,7 +5,7 @@ import hashlib
 import re
 from types import SimpleNamespace
 from clawback.domain import Document, Evidence, Identity, Line
-from clawback.extract.parser import parse_document, PII_PATTERNS, EOB_COLUMNS
+from clawback.extract.parser import parse_document, PII_PATTERNS, EOB_COLUMNS, eob_summary_box, eob_summary_reconciles
 from clawback.ingest import ingest, IngestedDoc
 from clawback.textutil import find_money, find_dates, clean_display, fmt_money
 
@@ -26,9 +26,22 @@ _FIELDS = {
     "prior_balance": r"previous\s+balance|prior\s+balance|balance\s+brought\s+forward",
 }
 
+# Prefix of the guided-fallback issue; audit drops the issue once the user has supplied the numbers.
+NEEDS_NUMBER = "We could not find"
+
 
 def ev(doc_id, line):
     return Evidence(doc_id=doc_id, page=line.page, bbox=line.bbox, text=clean_display(line.text, 700))
+
+
+def page_amounts(visible, doc_id, limit=400):
+    """Every amount printed on the document, mapped to the first line that shows it."""
+    out = {}
+    for line in visible.lines:
+        for _, _, cents in find_money(line.text):
+            if abs(cents) not in out and len(out) < limit:
+                out[abs(cents)] = ev(doc_id, line)
+    return out
 
 
 def explicit(doc, pattern):
@@ -235,11 +248,27 @@ def from_visible(visible: IngestedDoc, digest: str = "") -> Document:
             r"\b(?:claim\s+status\s*:\s*(?:paid|final|processed)|final\s+explanation|final\s+eob)\b", text, re.I
         ):
             d.status = "final"
+        if not d.lines:
+            # No itemised rows: read the summary box by column position (labels beside or above their amounts).
+            box = eob_summary_box(visible.lines, Codes())
+            for src, field in (("patient_resp_cents", "responsibility"), ("billed_cents", "total"), ("plan_paid_cents", "insurance_paid")):
+                if getattr(d, field) is None and src in box:
+                    cents, ln = box[src]
+                    setattr(d, field, cents)
+                    d.evidence[field] = ev(d.id, ln)
+                    if ln.conf < 75:
+                        d.issues.append("At least one summary amount is difficult to read. Check the extracted numbers.")
+            if eob_summary_reconciles(box) is False:
+                # Self-check: allowed amount should equal plan payment plus your share. Flag, never adjust.
+                d.issues.append(
+                    "The summary amounts we read from the insurance statement do not add up (allowed amount is not the plan's payment plus your share). "
+                    "One may have been misread. Check the extracted numbers."
+                )
         first_row = next((i for i, ln in enumerate(visible.lines) if find_dates(ln.text) and find_money(ln.text)), len(visible.lines))
         block = " ".join(ln.text for ln in visible.lines[max(0, first_row - 12) : first_row])
         if not any(sum(bool(p.search(ln.text)) for _, p in EOB_COLUMNS) >= 4 for ln in visible.lines) and sum(
             bool(p.search(block)) for _, p in EOB_COLUMNS
-        ) < 4 and not (
+        ) < 4 and d.lines and not (
             d.lines
             and d.responsibility is not None
             and d.responsibility == sum(x.responsibility or 0 for x in d.lines)
@@ -258,6 +287,14 @@ def from_visible(visible: IngestedDoc, digest: str = "") -> Document:
     if not d.lines and parsed.kind == "eob" and d.total is not None and d.responsibility is not None:
         # Totals-only statement: usable once the user confirms the amounts; services are not compared line by line.
         d.issues.append("This statement lists totals only, so individual services were not compared. Confirm the amounts.")
+    elif not d.lines and parsed.kind == "eob":
+        # Never fail silently: say exactly which number is missing and how to supply it. The document is not
+        # marked unusable, so entering the amount(s) under "Check the numbers we read" lets the review continue.
+        missing = [label for value, label in ((d.total, "the total billed"), (d.responsibility, "your share (patient responsibility)")) if value is None]
+        d.issues.append(
+            f"{NEEDS_NUMBER} {' and '.join(missing)} on the insurance statement. "
+            "Find it on your statement and type it in under “Check the numbers we read”, then re-check."
+        )
     elif not d.lines:
         d.complete = False
         d.issues.append("No complete service rows were read.")
@@ -278,4 +315,5 @@ def from_visible(visible: IngestedDoc, digest: str = "") -> Document:
         d.complete = False
         d.issues.append("The service table exceeds the supported row limit.")
     d.issues = list(dict.fromkeys(d.issues))
+    d.page_amounts = page_amounts(visible, d.id)
     return d
