@@ -290,6 +290,102 @@ function calculate(payload, signal) {
 }
 const tracker = $("tracker"),
   events = $("events");
+const shownSampleWalkthroughs = new Set();
+
+// A skippable explanation of completed checks, never simulated processing.
+// The four-second budget includes computation; slow runs get no extra wait.
+function sampleWalkthrough(report, started, signal) {
+  const remaining = 4000 - (performance.now() - started);
+  if (remaining < 900 || matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return Promise.resolve(false);
+  return new Promise((resolve, reject) => {
+    const note = tracker.querySelector(".progress-note");
+    const stages = $("stages");
+    const activity = tracker.querySelector("details");
+    const previous = {
+      note: note.textContent,
+      mode: $("mode").textContent,
+      open: activity.open,
+    };
+    const panel = make("ol");
+    panel.className = "sample-walkthrough";
+    panel.setAttribute("aria-label", "Completed example checks");
+    const linkage = report.checks.find((check) => check.key === "linkage");
+    const balance = report.checks.find((check) => check.key === "balance");
+    const steps = [
+      [
+        "Check the documents",
+        linkage?.detail || "The document comparison is complete.",
+      ],
+      [
+        report.amount === null ? "Hold the amount" : "Compare the amounts",
+        report.amount === null
+          ? "An amount is withheld until the documents can be compared."
+          : balance?.detail ||
+            "The bill, patient share and recorded payments have been compared.",
+      ],
+      [
+        "Prepare the next step",
+        report.amount === null
+          ? "See what needs checking before continuing."
+          : report.amount === 0
+            ? "Keep the review and its supporting documents."
+            : "Review the evidence and a question for your billing office.",
+      ],
+    ];
+    const rows = steps.map(([title, detail], index) => {
+      const row = make("li", undefined, panel);
+      make("span", String(index + 1).padStart(2, "0"), row).className =
+        "walkthrough-number";
+      const text = make("div", undefined, row);
+      make("h3", title, text);
+      make("p", detail, text);
+      return row;
+    });
+    const activate = (index) =>
+      rows.forEach((row, i) => {
+        row.classList.toggle("active", i === index);
+        row.classList.toggle("complete", i < index);
+        if (i === index) row.setAttribute("aria-current", "step");
+        else row.removeAttribute("aria-current");
+      });
+    let settled = false;
+    const timers = [];
+    const finish = (cancelled = false) => {
+      if (settled) return;
+      settled = true;
+      timers.forEach(clearTimeout);
+      signal.removeEventListener("abort", abort);
+      panel.remove();
+      skip.remove();
+      stages.hidden = false;
+      note.textContent = previous.note;
+      $("mode").textContent = previous.mode;
+      activity.open = previous.open;
+      if (cancelled) reject(new DOMException("Review cancelled", "AbortError"));
+      else resolve(true);
+    };
+    const abort = () => finish(true);
+    const skip = button(
+      "Show result now",
+      tracker.querySelector(".trackbtns"),
+      () => finish(),
+    );
+    skip.className = "walkthrough-skip";
+    $("mode").textContent = "From two documents to a clear next step.";
+    note.textContent =
+      "Preloaded sample · a brief walkthrough of the checks just completed.";
+    stages.hidden = true;
+    activity.open = false;
+    tracker.insertBefore(panel, activity);
+    activate(0);
+    if (signal.aborted) return abort();
+    signal.addEventListener("abort", abort, { once: true });
+    timers.push(setTimeout(() => activate(1), remaining / 3));
+    timers.push(setTimeout(() => activate(2), (remaining * 2) / 3));
+    timers.push(setTimeout(() => finish(), remaining));
+  });
+}
 async function runReview(
   isSample,
   updating = false,
@@ -552,12 +648,17 @@ async function runReview(
       } else {
         if (my !== runId) return;
         setStage(5);
-        $("cancel").hidden = true;
         log(
           "Review complete · " +
             ((performance.now() - started) / 1000).toFixed(1) +
             " seconds",
         );
+        if (preparedSample && !updating && !shownSampleWalkthroughs.has(set)) {
+          await sampleWalkthrough(report, started, controller.signal);
+          if (my !== runId) return;
+          shownSampleWalkthroughs.add(set);
+        }
+        $("cancel").hidden = true;
         show(report);
         return;
       }

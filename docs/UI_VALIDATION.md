@@ -65,4 +65,6 @@ Base: `adf56d80e6f2a73db00f9580bc4797858675ef3a`. Its signed API-session flow an
 
 These are focused regression checks of the presentation flow. Pending upload, provider-backed and physical-device checks above remain pending.
 
-- Browser checks of the quick matching-balances and wrong-document examples also passed. After the runtime was warm, each completed in under 0.1 seconds (the activity log rounded to 0.0 seconds). The matching case showed $0 and matching $174.20 balances; the wrong-document case named both patients and withheld an amount. Both result layouts were visually inspected.
+## Four-second example walkthrough
+
+Checked in the browser against the full-document visibility fix (`44b5955`): the first discrepancy example revealed its result after 4.1 seconds including automation overhead; a repeat run took 0.23 seconds. Correcting the payment to $30 immediately produced $258 difference and $54 remaining share. “Show result now” revealed the matching-balances result without waiting. The wrong-document walkthrough described the actual name mismatch and withheld amount. Back during that walkthrough removed its controls and restored enabled example buttons. Syntax and whitespace checks passed.

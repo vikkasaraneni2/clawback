@@ -86,3 +86,7 @@ For the short stage walkthrough, open “Find a discrepancy,” enable Presentat
 ## Source-page visibility correction
 
 The original document page is visible by default for every amount selection. Magnification is optional below it. The next step sits under the calculation so the full document stays in view. Highlighting uses a translucent wash and left-edge marker rather than a border through the text. The crop frame has no layout border, keeping page-image and overlay coordinates aligned.
+
+## Example walkthrough timing
+
+The first successful quick run of each example in a tab has a four-second reveal budget, including calculation time. Once the calculation finishes, a labelled walkthrough explains the actual document check, balance result and next step. “Show result now” skips it. Repeat runs, corrections, full PDF reviews and uploads receive no added wait; reduced-motion preferences also bypass it. If computation consumes the budget, the result appears without a walkthrough. Back and Cancel remove all walkthrough timers and controls. The activity log reports computation time, excluding the presentation pause.

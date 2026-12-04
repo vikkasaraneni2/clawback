@@ -806,7 +806,7 @@ svg.ic {
 .closing-note em {
   color: #597057;
 }
-/* Progress is a real log, never an artificial percentage or a delayed reveal. */
+/* Actual processing is logged; sample walkthroughs explain completed checks. */
 #tracker {
   max-width: 1080px;
   margin: 42px auto 55px;
@@ -884,6 +884,63 @@ svg.ic {
 }
 .review-log {
   font-size: 13px;
+}
+.sample-walkthrough {
+  list-style: none;
+  padding: 0;
+  margin: 26px 0;
+}
+.sample-walkthrough li {
+  display: flex;
+  gap: 22px;
+  padding: 19px 22px;
+  border-left: 2px solid var(--line);
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease;
+}
+.sample-walkthrough li.active {
+  background: #f5f5f2;
+  border-left-color: #9b804b;
+}
+.sample-walkthrough li.complete {
+  border-left-color: #173c33;
+}
+.walkthrough-number {
+  font: 30px/1.2 var(--display);
+  color: #8c7854;
+}
+.sample-walkthrough h3 {
+  font-size: 17px;
+  margin: 0 0 5px;
+}
+.sample-walkthrough p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0;
+}
+.walkthrough-skip {
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 12px 16px;
+}
+.trackbtns {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+@media (max-width: 600px) {
+  .trackhead:has(.walkthrough-skip) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .trackhead:has(.walkthrough-skip) h2 {
+    font-size: 31px;
+  }
+  .sample-walkthrough li {
+    padding: 15px 12px;
+    gap: 14px;
+  }
 }
 #events {
   padding-left: 22px;
