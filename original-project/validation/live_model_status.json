@@ -1,0 +1,7 @@
+{
+  "status": "pending",
+  "live_calls_made": 0,
+  "sdk_contract_testing": "passed against mock HTTP transports",
+  "next_command": "python scripts/check_live_model.py --live --output validation/live_first_run.json",
+  "requires": "Securely configured provider key and a supported model"
+}

@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "archive_extracted_to_separate_directory": true,
+  "automated_tests_passed": 98,
+  "automated_tests_failed": 0,
+  "test_seconds": 7.77,
+  "prerequisite_check": "passed",
+  "dependency_environment": "same installed dependencies; extracted source and fixtures",
+  "application_source_sha256": "3aa5a980ef1bab0a5dec19f7cc3c07cc1efddf333f8f48982ad0fc8340f713a6",
+  "archive_integrity": "CRC and per-file SHA-256 verified by package_release.py",
+  "documentation_links": "verified",
+  "credential_pattern_check": "passed"
+}

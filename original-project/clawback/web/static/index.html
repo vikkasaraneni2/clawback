@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#163f35" />
+    <title>Clawback — Make sense of your medical bill</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="wordmark" href="/" aria-label="Clawback home"
+        ><span class="mark" aria-hidden="true">c</span>Clawback</a
+      >
+      <nav>
+        <button class="text-button" id="how-button">How it works</button
+        ><button class="text-button" id="privacy-button">Your documents</button
+        ><button class="text-button" id="reset-button" hidden>
+          Start over
+        </button>
+      </nav>
+    </header>
+    <main>
+      <section class="intro" id="intro">
+        <div class="intro-copy">
+          <p class="eyebrow">A second look at your medical bill</p>
+          <h1>Know what you’re<br />being asked to pay.</h1>
+          <p class="lede">
+            Compare your bill with your insurer’s statement. See what adds up,
+            what needs explaining, and what to ask next.
+          </p>
+          <div class="value-note">
+            <span class="rule-mark" aria-hidden="true"></span>
+            <p>
+              Every finding comes with the numbers and the source. You decide
+              what happens next.
+            </p>
+          </div>
+        </div>
+        <div class="intake" id="intake">
+          <div class="intake-heading">
+            <span class="small-label">Start a review</span
+            ><span class="file-formats">PDF · JPG · PNG</span>
+          </div>
+          <label
+            class="dropzone"
+            id="dropzone"
+            for="files"
+            tabindex="0"
+            role="button"
+            aria-label="Choose documents"
+            ><svg
+              width="32"
+              height="36"
+              viewBox="0 0 32 36"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M6 2h13l8 8v24H6zM19 2v9h8M12 19h9M12 25h9"
+                stroke="currentColor"
+                stroke-width="1.5"
+              /></svg
+            ><strong>Add your documents</strong
+            ><span>Choose files or drop them here</span
+            ><span class="subtle"
+              >One bill and its insurance statements · up to 4 files</span
+            ></label
+          ><input
+            type="file"
+            id="files"
+            accept=".pdf,.jpg,.jpeg,.png"
+            multiple
+            hidden
+          />
+          <ul class="file-list" id="file-list"></ul>
+          <button class="primary full" id="run-button" disabled>
+            Review my bill
+          </button>
+          <p class="intake-note">
+            An explanation of benefits (EOB) is the insurer’s statement of what
+            it paid and your share. It is not a bill.
+          </p>
+        </div>
+      </section>
+      <section class="examples" id="examples">
+        <div class="section-line">
+          <h2>Take a look first</h2>
+          <p>Fictional examples. Real document checks.</p>
+        </div>
+        <div class="sample-grid" id="samples"></div>
+      </section>
+      <section class="workspace" id="workspace" hidden>
+        <div class="workspace-top">
+          <div>
+            <p class="eyebrow">Your review</p>
+            <h1 id="review-heading">Reading your documents</h1>
+          </div>
+          <div class="workspace-actions">
+            <button class="secondary" id="numbers-button" disabled>
+              Review numbers</button
+            ><a class="primary" id="pdf-button" href="/api/export/pdf" hidden
+              >Download review</a
+            >
+          </div>
+        </div>
+        <div
+          class="progress-panel"
+          id="progress"
+          role="status"
+          aria-live="polite"
+        >
+          <span class="spinner" aria-hidden="true"></span>
+          <div>
+            <strong id="progress-title">Reading the visible pages</strong>
+            <p id="progress-detail">
+              Keeping the original amounts and checking which documents belong
+              together.
+            </p>
+          </div>
+        </div>
+        <div class="error-box" id="error" role="alert" hidden></div>
+        <div id="results" hidden>
+          <div class="result-columns">
+            <section class="main-result">
+              <div class="verdict" id="verdict"></div>
+              <div id="question-panel"></div>
+              <section class="balance-panel" id="balance-panel" hidden>
+                <div class="section-line">
+                  <h2>Follow the balance</h2>
+                  <span class="small-label"
+                    >One claim. No double counting.</span
+                  >
+                </div>
+                <div id="balance-rows"></div>
+                <p class="footnote" id="balance-assumptions"></p>
+              </section>
+              <section id="findings-section">
+                <div class="section-line"><h2>What the documents show</h2></div>
+                <div id="findings"></div>
+              </section>
+              <section class="next-step" id="next-step">
+                <p class="eyebrow">The next step</p>
+                <h2 id="next-title"></h2>
+                <p id="next-copy"></p>
+                <div class="action-row">
+                  <button class="primary" id="letter-button" hidden>
+                    Review billing inquiry</button
+                  ><a class="text-link" href="/api/export/json"
+                    >Download the review record</a
+                  >
+                </div>
+              </section>
+            </section>
+            <aside class="review-sidebar">
+              <section class="sidebar-section">
+                <h2>Checks completed</h2>
+                <div id="checks"></div>
+              </section>
+              <section class="sidebar-section">
+                <h2>Your documents</h2>
+                <div id="documents"></div>
+              </section>
+              <section class="sidebar-section">
+                <h2>About this result</h2>
+                <p id="mode-note"></p>
+                <p class="subtle">
+                  A document discrepancy is a reason to ask billing for an
+                  explanation. It is not a guarantee of a refund.
+                </p>
+                <details>
+                  <summary>Scope and sources</summary>
+                  <div id="scope"></div>
+                </details>
+              </section>
+            </aside>
+          </div>
+        </div>
+        <details class="activity">
+          <summary>Review activity</summary>
+          <ol id="activity-list"></ol>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <span>Clawback</span>
+      <p>Clear evidence. A practical next step.</p>
+      <button class="text-button" id="delete-button">Delete my session</button>
+    </footer>
+    <dialog id="info-dialog">
+      <div class="dialog-head">
+        <h2 id="info-title"></h2>
+        <button class="close" data-close aria-label="Close">×</button>
+      </div>
+      <div id="info-content"></div>
+    </dialog>
+    <dialog id="evidence-dialog" class="wide-dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Source document</p>
+          <h2 id="evidence-title"></h2>
+        </div>
+        <button class="close" data-close aria-label="Close">×</button>
+      </div>
+      <p id="evidence-text"></p>
+      <div class="document-canvas"><canvas id="evidence-canvas"></canvas></div>
+      <div id="evidence-tabs" class="action-row"></div>
+    </dialog>
+    <dialog id="numbers-dialog" class="wide-dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Check the reading</p>
+          <h2>Review the extracted numbers</h2>
+        </div>
+        <button class="close" data-close aria-label="Close">×</button>
+      </div>
+      <p>
+        Compare these fields with the source pages. Corrections are recorded and
+        the review is recalculated.
+      </p>
+      <form id="numbers-form">
+        <div id="numbers-fields"></div>
+        <label class="confirm-label"
+          ><input type="checkbox" id="confirm-numbers" required /> I checked the
+          dates, amounts and document versions against the originals.</label
+        >
+        <div class="action-row">
+          <button class="primary" type="submit">Save and review again</button
+          ><button class="secondary" type="button" data-close>Cancel</button>
+        </div>
+        <p id="numbers-error" class="form-error" role="alert"></p>
+      </form>
+    </dialog>
+    <dialog id="letter-dialog" class="letter-dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Your next step</p>
+          <h2>A request for clarification</h2>
+        </div>
+        <button class="close" data-close aria-label="Close">×</button>
+      </div>
+      <p id="letter-recipient"></p>
+      <pre id="letter-text"></pre>
+      <p class="subtle">
+        Add your name and account details before using this draft. The sandbox
+        action below does not contact anyone.
+      </p>
+      <div class="action-row">
+        <a class="primary" href="/api/export/letter">Download letter</a
+        ><button class="secondary" id="approve-button">
+          Approve sandbox copy
+        </button>
+      </div>
+      <p id="letter-status" role="status"></p>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>

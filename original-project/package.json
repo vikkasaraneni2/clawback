@@ -1,0 +1,1 @@
+{"name":"clawback-local-preview","private":true,"scripts":{"dev":"python -m clawback.web.app"}}

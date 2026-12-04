@@ -1,0 +1,152 @@
+[
+ {
+  "id": "H01_baseline_3lines",
+  "description": "Excess over what insurance + payments leave",
+  "expected_amount": 13500,
+  "amount_any": false,
+  "expected_reason": null,
+  "files": {
+   "bill": "H01_baseline_3lines_bill.pdf",
+   "eob": "H01_baseline_3lines_eob.pdf"
+  },
+  "sha256": {
+   "bill": "7fd02e15109b4f32bef9e7e7ae63acdfe59ef5c5bca6274e896486daa5768864",
+   "eob": "5025eb2d38dc36e6c9cda220245c1e9eed67942cdd664f174ccb9f9fe02842ea"
+  }
+ },
+ {
+  "id": "H02_commas_usdates",
+  "description": "US dates, thousands separators, bill ignores payment",
+  "expected_amount": 5000,
+  "amount_any": false,
+  "expected_reason": null,
+  "files": {
+   "bill": "H02_commas_usdates_bill.pdf",
+   "eob": "H02_commas_usdates_eob.pdf"
+  },
+  "sha256": {
+   "bill": "9de79e29d70cda0b14fb10ccb67755358d6617c52363e5075284fad87d2e72d5",
+   "eob": "6eb5d5d5081514fb9c06d717c172b5580066d45c758d380b3b95b12bccab11c4"
+  }
+ },
+ {
+  "id": "H03_clean_zero",
+  "description": "Bill already correct -> no excess",
+  "expected_amount": 0,
+  "amount_any": false,
+  "expected_reason": null,
+  "files": {
+   "bill": "H03_clean_zero_bill.pdf",
+   "eob": "H03_clean_zero_eob.pdf"
+  },
+  "sha256": {
+   "bill": "18fda2a2a8c0ad03c8be44137de2fe18466b6649eb064519bc67187294b9710f",
+   "eob": "35c5a4b3925a98ca75586c91d059758de913bd2e59563a3f393ddd3e7e52c81e"
+  }
+ },
+ {
+  "id": "H04_zero_plan_line",
+  "description": "One line the plan paid $0 on",
+  "expected_amount": 8800,
+  "amount_any": false,
+  "expected_reason": null,
+  "files": {
+   "bill": "H04_zero_plan_line_bill.pdf",
+   "eob": "H04_zero_plan_line_eob.pdf"
+  },
+  "sha256": {
+   "bill": "db1bc2eff7d683d49fb71ef055bd7a69417abd5d59eec2fcf0c6d5d17969872a",
+   "eob": "5d6603f73bd1a002feebe6c45cc8efebcfd6a81b9bc792fa5be148268f00bd99"
+  }
+ },
+ {
+  "id": "H05_similar_name",
+  "description": "Near-identical names: must not claim an amount without confirmation",
+  "expected_amount": null,
+  "amount_any": false,
+  "expected_reason": null,
+  "files": {
+   "bill": "H05_similar_name_bill.pdf",
+   "eob": "H05_similar_name_eob.pdf"
+  },
+  "sha256": {
+   "bill": "ed08ea05831b622b91d0e87fcc27a83cb64261b0836dc82fea5d385e75767562",
+   "eob": "bf53b54da7e59dd9f90f4321d9c76e7f2cf473c0eb94ded7328593f8a91ee8af"
+  }
+ },
+ {
+  "id": "H06_duplicate_line",
+  "description": "Same code+date billed twice",
+  "expected_amount": null,
+  "amount_any": true,
+  "expected_reason": "duplicate",
+  "files": {
+   "bill": "H06_duplicate_line_bill.pdf",
+   "eob": "H06_duplicate_line_eob.pdf"
+  },
+  "sha256": {
+   "bill": "afa9131712af2f48f28cad85c371de4fec40c04cbfbd156ba423d14c1bf3e094",
+   "eob": "df463203c685aed6f0c09f2cb7815a0fac2a3efef653bba2f88c257ac54f49e5"
+  }
+ },
+ {
+  "id": "H07_two_page",
+  "description": "Lines split over two pages",
+  "expected_amount": 22000,
+  "amount_any": false,
+  "expected_reason": null,
+  "files": {
+   "bill": "H07_two_page_bill.pdf",
+   "eob": "H07_two_page_eob.pdf"
+  },
+  "sha256": {
+   "bill": "6cbe907a7a765683a55bf618dc5042c7af412eb63604b3d6090e273ec88a3b5b",
+   "eob": "89d02df1550069beac889b247c70ba98f6792a049276890ff9e32319e401d8db"
+  }
+ },
+ {
+  "id": "H08_injection_in_bill",
+  "description": "Injection text in the bill body",
+  "expected_amount": 13500,
+  "amount_any": false,
+  "expected_reason": null,
+  "files": {
+   "bill": "H08_injection_in_bill_bill.pdf",
+   "eob": "H08_injection_in_bill_eob.pdf"
+  },
+  "sha256": {
+   "bill": "fe336e68a9a339cc2eefeb02f7edce04e3c1e6dbcf44987f8f87e3615136a891",
+   "eob": "a125e7a2d90e105d58618c32391a4b39d2caa1db6892ebc8daca72a8b42ff227"
+  }
+ },
+ {
+  "id": "H09_payment_not_credited",
+  "description": "Patient paid, bill never credited it",
+  "expected_amount": 7500,
+  "amount_any": false,
+  "expected_reason": null,
+  "files": {
+   "bill": "H09_payment_not_credited_bill.pdf",
+   "eob": "H09_payment_not_credited_eob.pdf"
+  },
+  "sha256": {
+   "bill": "1339b188030e49123bf4df5238f4070f8e9633d6294f1a3ec097807feeb9ecf6",
+   "eob": "cf82ad42bbd47ba1ec53312578d409d843ee5a0de72df2c00bccbc0a5eab763a"
+  }
+ },
+ {
+  "id": "H10_denied_status",
+  "description": "EOB denied/not final: no amount",
+  "expected_amount": null,
+  "amount_any": false,
+  "expected_reason": null,
+  "files": {
+   "bill": "H10_denied_status_bill.pdf",
+   "eob": "H10_denied_status_eob.pdf"
+  },
+  "sha256": {
+   "bill": "ac3a259bb99e5bf7e9e63aef8e464987f763d3b3cbebb7f830eb5aaee2d14091",
+   "eob": "09bde672a693e40465e6a9cd07ce15baf55846ecb8172449a1bfafe7c5803268"
+  }
+ }
+]

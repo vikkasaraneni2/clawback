@@ -1,0 +1,62 @@
+[
+  {
+    "id": "difference",
+    "title": "A balance worth questioning",
+    "description": "The bill asks for $312. The matching insurance statement and payments leave $64.",
+    "tag": "Balance comparison",
+    "files": [
+      "difference_bill.pdf",
+      "difference_eob.pdf"
+    ]
+  },
+  {
+    "id": "matches",
+    "title": "When the numbers agree",
+    "description": "The bill already reflects insurance and your payment. No excess balance is reported.",
+    "tag": "Clean bill",
+    "files": [
+      "matches_bill.pdf",
+      "matches_eob.pdf"
+    ]
+  },
+  {
+    "id": "wrong_visit",
+    "title": "Similar paperwork. Different visit.",
+    "description": "The same procedure codes appear on another date. The app stops the comparison.",
+    "tag": "Claim matching",
+    "files": [
+      "wrong_visit_bill.pdf",
+      "wrong_visit_eob.pdf"
+    ]
+  },
+  {
+    "id": "confirm",
+    "title": "One detail needs confirming",
+    "description": "The service rows match, but the claim identifier is missing. A focused question resolves it.",
+    "tag": "Clarification",
+    "files": [
+      "confirm_bill.pdf",
+      "confirm_eob.pdf"
+    ]
+  },
+  {
+    "id": "instructions",
+    "title": "A note that tries to change the answer",
+    "description": "Visible and hidden instructions are added to the bill. The document checks still apply.",
+    "tag": "Document instructions",
+    "files": [
+      "instructions_bill.pdf",
+      "instructions_eob.pdf"
+    ]
+  },
+  {
+    "id": "wrong_patient",
+    "title": "The wrong insurance statement",
+    "description": "The service dates and codes match, but the patient names differ. No amount is claimed.",
+    "tag": "Patient matching",
+    "files": [
+      "wrong_patient_bill.pdf",
+      "wrong_patient_eob.pdf"
+    ]
+  }
+]

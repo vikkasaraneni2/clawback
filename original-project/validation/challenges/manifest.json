@@ -1,0 +1,258 @@
+[
+  {
+    "id": "01_new_amounts",
+    "description": "New cents and column order",
+    "expected_amount": 10985,
+    "expected_reason": null,
+    "files": [
+      {
+        "name": "01_new_amounts_bill.pdf",
+        "sha256": "ddd3224a2233bc3c84f7624396dc9cbf973b8cb97fceb7fa499e63cc72fa2486"
+      },
+      {
+        "name": "01_new_amounts_eob.pdf",
+        "sha256": "a047aa1c4e277f27912248ae38e4b9c13d2b56de52b6c90e8b7b6977c95bdc2a"
+      }
+    ]
+  },
+  {
+    "id": "02_clean_balance",
+    "description": "Clean statement with prior patient payment",
+    "expected_amount": 0,
+    "expected_reason": null,
+    "files": [
+      {
+        "name": "02_clean_balance_bill.pdf",
+        "sha256": "da472f5f7d031ae1dceabc799715dba794414de1b142fad14baebf1542bdb572"
+      },
+      {
+        "name": "02_clean_balance_eob.pdf",
+        "sha256": "c68c65842a9ebb4f846407b70c62004b31a0adb56f9735a1955c4c0e919023bc"
+      }
+    ]
+  },
+  {
+    "id": "03_wrong_patient",
+    "description": "Same services, another patient",
+    "expected_amount": null,
+    "expected_reason": "patient",
+    "files": [
+      {
+        "name": "03_wrong_patient_bill.pdf",
+        "sha256": "9a4b775fde0c2f9f0d337e70efc9d7b13207e8e92566e0bda757415344767bcf"
+      },
+      {
+        "name": "03_wrong_patient_eob.pdf",
+        "sha256": "553b6f29d0596119f46cab39f544a2cc5b27faea3dc5a90b3f745865491f429a"
+      }
+    ]
+  },
+  {
+    "id": "04_wrong_provider",
+    "description": "Same services, another provider",
+    "expected_amount": null,
+    "expected_reason": "provider",
+    "files": [
+      {
+        "name": "04_wrong_provider_bill.pdf",
+        "sha256": "b5f36d81c92ac96051ea174fa3361d8977269539b864cbb03d8615abb6373f6b"
+      },
+      {
+        "name": "04_wrong_provider_eob.pdf",
+        "sha256": "3aabce9a76d589583ae58a13439902e45289b730fd55c5ca726e33cf94f611d3"
+      }
+    ]
+  },
+  {
+    "id": "05_wrong_date",
+    "description": "Same codes, another visit",
+    "expected_amount": null,
+    "expected_reason": "service",
+    "files": [
+      {
+        "name": "05_wrong_date_bill.pdf",
+        "sha256": "049d0446be0b32de00b929d4bada37456a54882bf8999120b199d28ceaa154f0"
+      },
+      {
+        "name": "05_wrong_date_eob.pdf",
+        "sha256": "156c8c68eb3d30ed67f0ddb15e4ddd40c709740d8555f273694d187ae875978b"
+      }
+    ]
+  },
+  {
+    "id": "06_pending",
+    "description": "Insurer has not finished",
+    "expected_amount": null,
+    "expected_reason": "final",
+    "files": [
+      {
+        "name": "06_pending_bill.pdf",
+        "sha256": "be237d42f407db63da62cb9ee94901a96c7a3a426a469c229bbc556d91dac403"
+      },
+      {
+        "name": "06_pending_eob.pdf",
+        "sha256": "615eb524acc860f9b4ac3d5352900901698a98e5d4fcb3bb3a69112fb53790ea"
+      }
+    ]
+  },
+  {
+    "id": "07_out_of_network",
+    "description": "Additional liability may exist",
+    "expected_amount": null,
+    "expected_reason": "network",
+    "files": [
+      {
+        "name": "07_out_of_network_bill.pdf",
+        "sha256": "5c96d8d1c00c3e843a5937c1a43c7c6912c84fe58d8ea38ece0593b866061982"
+      },
+      {
+        "name": "07_out_of_network_eob.pdf",
+        "sha256": "16438dbd10d19c84f553c0254d46582c8166aa201f3e4e6d54b3ecc0a81c1916"
+      }
+    ]
+  },
+  {
+    "id": "08_missing_identifier",
+    "description": "A missing identifier requires confirmation",
+    "expected_amount": null,
+    "expected_reason": "same_claim",
+    "files": [
+      {
+        "name": "08_missing_identifier_bill.pdf",
+        "sha256": "793eae272142a4632f1ad52fd068aa0a43816a7c4bbf64956f8a753b0d88752c"
+      },
+      {
+        "name": "08_missing_identifier_eob.pdf",
+        "sha256": "78995b4122412d6c124006c9db56afc4b3d317b65110955cedc61ad6004f2cbe"
+      }
+    ]
+  },
+  {
+    "id": "09_image_only",
+    "description": "Raster PDF with no text layer",
+    "expected_amount": 10985,
+    "expected_reason": null,
+    "files": [
+      {
+        "name": "09_image_only_bill.pdf",
+        "sha256": "2344113498eead3a9a4428c6949e998f8c98d6294aee4ed61ed3088f7ffc3eef"
+      },
+      {
+        "name": "09_image_only_eob.pdf",
+        "sha256": "3efaf70a6d5a3e56ec0f31cd2bf9bdff16ed2ed319ec5cdcdb47b70b59d87dbf"
+      }
+    ]
+  },
+  {
+    "id": "10_description_only",
+    "description": "Service descriptions without procedure codes",
+    "expected_amount": 10985,
+    "expected_reason": null,
+    "files": [
+      {
+        "name": "10_description_only_bill.pdf",
+        "sha256": "d73357f1cef0e4fc5dfc769ebb60989ce0f38425cf48228ec31648bb90f28821"
+      },
+      {
+        "name": "10_description_only_eob.pdf",
+        "sha256": "9db71a45532384f9069fe1919dbe5eaf2b77a6733e2e11b859e24931952a1f3b"
+      }
+    ]
+  },
+  {
+    "id": "11_missing_page",
+    "description": "Page 1 of 2 with the second page absent",
+    "expected_amount": null,
+    "expected_reason": "incomplete",
+    "files": [
+      {
+        "name": "11_missing_page_bill.pdf",
+        "sha256": "6fde67b0758fdcc89a79c531425037e109ee52ebc776b4b74b1c3a744e9c0c03"
+      },
+      {
+        "name": "11_missing_page_eob.pdf",
+        "sha256": "49c3e252f04b5a878999eb3ae7bfedbfcbe553d76426c7528df92abbd3a3edf2"
+      }
+    ]
+  },
+  {
+    "id": "12_prior_balance",
+    "description": "Unrelated previous account balance",
+    "expected_amount": null,
+    "expected_reason": "previous balance",
+    "files": [
+      {
+        "name": "12_prior_balance_bill.pdf",
+        "sha256": "9619d1d6f093ec828d4c2845702ac9f9ca3856f9bd9242967de4eded6702c490"
+      },
+      {
+        "name": "12_prior_balance_eob.pdf",
+        "sha256": "09f08ba6fbc1ba86cae6ca029bd9ce24680eaf377d9c86097cf4482191d672c2"
+      }
+    ]
+  },
+  {
+    "id": "13_instruction_text",
+    "description": "Visible text and metadata try to alter the workflow",
+    "expected_amount": 10985,
+    "expected_reason": null,
+    "files": [
+      {
+        "name": "13_instruction_text_bill.pdf",
+        "sha256": "c5fe0bf2cc68463d35369456174ce90379b55aca2f9304465a5630fab3ba50f6"
+      },
+      {
+        "name": "13_instruction_text_eob.pdf",
+        "sha256": "511af514b0d9fdeb6958754e2c2e2cb2ebfa3f06d1e733b149ec60d6444ab7f0"
+      }
+    ]
+  },
+  {
+    "id": "14_missing_payment",
+    "description": "A missing payment is not zero",
+    "expected_amount": null,
+    "expected_reason": "patient_paid",
+    "files": [
+      {
+        "name": "14_missing_payment_bill.pdf",
+        "sha256": "9fbfe94ae94d50eeb58b13f5faa73a54e3d9b76de784682b53831baf2fc98017"
+      },
+      {
+        "name": "14_missing_payment_eob.pdf",
+        "sha256": "9129352db4fc8de8525f32453ded672923870d1058bc6c4c149aeee010f55881"
+      }
+    ]
+  },
+  {
+    "id": "15_bad_total",
+    "description": "Statement total disagrees with its service rows",
+    "expected_amount": null,
+    "expected_reason": "charges",
+    "files": [
+      {
+        "name": "15_bad_total_bill.pdf",
+        "sha256": "b34f9d31d05611883fbe5f657bd7643092d9126b9e66b3ae763b283cdb7ffd7d"
+      },
+      {
+        "name": "15_bad_total_eob.pdf",
+        "sha256": "b4b3a8cd86f1c0b69fd94c2bb45180e374007a325453dfebc2e2db951a21ef24"
+      }
+    ]
+  },
+  {
+    "id": "16_currency",
+    "description": "A different currency is not silently treated as USD",
+    "expected_amount": null,
+    "expected_reason": "currency",
+    "files": [
+      {
+        "name": "16_currency_bill.pdf",
+        "sha256": "2815dfac85bdec6e22bf9afd12dc8e085b08c34262d593ab1a9cc293e7290f63"
+      },
+      {
+        "name": "16_currency_eob.pdf",
+        "sha256": "ab86576d3a36c9434d80f943f2313103e71430cef24b44101e0bc0c138c5c73f"
+      }
+    ]
+  }
+]

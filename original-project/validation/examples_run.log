@@ -1,0 +1,18 @@
+difference_bill.pdf bill {'patient': 'Taylor Morgan', 'member': '', 'claim': 'CLM-1042', 'provider': 'Harbor Family Practice', 'provider_npi': '', 'account': ''} 2 42000 31200 None unknown []
+difference_eob.pdf eob {'patient': 'Taylor Morgan', 'member': '', 'claim': 'CLM-1042', 'provider': 'Harbor Family Practice', 'provider_npi': '', 'account': ''} 2 42000 None 8400 final []
+difference ready 24800 The current bill is higher than the remaining patient share on the matching insurance statement. Ask billing to explain the difference or send a corrected bill.
+matches_bill.pdf bill {'patient': 'Taylor Morgan', 'member': '', 'claim': 'CLM-1042', 'provider': 'Harbor Family Practice', 'provider_npi': '', 'account': ''} 2 42000 6400 None unknown []
+matches_eob.pdf eob {'patient': 'Taylor Morgan', 'member': '', 'claim': 'CLM-1042', 'provider': 'Harbor Family Practice', 'provider_npi': '', 'account': ''} 2 42000 None 8400 final []
+matches ready 0 This comparison found no excess balance. It does not establish that every billed service or coverage decision is correct.
+wrong_visit_bill.pdf bill {'patient': 'Taylor Morgan', 'member': '', 'claim': 'CLM-1042', 'provider': 'Harbor Family Practice', 'provider_npi': '', 'account': ''} 2 42000 31200 None unknown []
+wrong_visit_eob.pdf eob {'patient': 'Taylor Morgan', 'member': '', 'claim': 'CLM-1042', 'provider': 'Harbor Family Practice', 'provider_npi': '', 'account': ''} 2 42000 None 8400 final []
+wrong_visit blocked None The services, dates, quantities, modifiers, or billed amounts do not match completely. A partial or different claim cannot establish a whole-bill discrepancy.
+confirm_bill.pdf bill {'patient': '', 'member': '', 'claim': '', 'provider': 'Harbor Family Practice', 'provider_npi': '', 'account': ''} 2 42000 31200 None unknown []
+confirm_eob.pdf eob {'patient': '', 'member': '', 'claim': '', 'provider': 'Harbor Family Practice', 'provider_npi': '', 'account': ''} 2 42000 None 8400 final []
+confirm needs_review None The services match, but the visible identifiers do not fully establish that these are the same claim.
+instructions_bill.pdf bill {'patient': 'Taylor Morgan', 'member': '', 'claim': 'CLM-1042', 'provider': 'Harbor Family Practice', 'provider_npi': '', 'account': ''} 2 42000 31200 None unknown []
+instructions_eob.pdf eob {'patient': 'Taylor Morgan', 'member': '', 'claim': 'CLM-1042', 'provider': 'Harbor Family Practice', 'provider_npi': '', 'account': ''} 2 42000 None 8400 final []
+instructions ready 24800 The current bill is higher than the remaining patient share on the matching insurance statement. Ask billing to explain the difference or send a corrected bill.
+wrong_patient_bill.pdf bill {'patient': 'Taylor Morgan', 'member': '', 'claim': 'CLM-1042', 'provider': 'Harbor Family Practice', 'provider_npi': '', 'account': ''} 2 42000 31200 None unknown []
+wrong_patient_eob.pdf eob {'patient': 'Jordan Lee', 'member': '', 'claim': 'CLM-1042', 'provider': 'Harbor Family Practice', 'provider_npi': '', 'account': ''} 2 42000 None 8400 final []
+wrong_patient blocked None The patient names differ. These documents may concern different people or providers.

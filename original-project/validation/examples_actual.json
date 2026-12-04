@@ -1,0 +1,2710 @@
+[
+  {
+    "id": "difference",
+    "documents": [
+      {
+        "id": "doc0",
+        "filename": "difference_bill.pdf",
+        "kind": "bill",
+        "sha256": "abadfc68a4e1f5aa5624ca8ff2af2548b4e7b6e3e77b7eec8a2b2491fbfceae4",
+        "identity": {
+          "patient": "Taylor Morgan",
+          "member": "",
+          "claim": "CLM-1042",
+          "provider": "Harbor Family Practice",
+          "provider_npi": "",
+          "account": ""
+        },
+        "date": "2026-11-02",
+        "currency": "USD",
+        "network": "unknown",
+        "status": "unknown",
+        "lines": [
+          {
+            "id": "doc0:B1",
+            "date": "2026-10-12",
+            "code": "99213",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 30000,
+            "unit_price": 30000,
+            "allowed": null,
+            "plan_paid": null,
+            "responsibility": null,
+            "evidence": {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.33136363636363636,
+                0.8182352941176471,
+                0.3427272727272727
+              ],
+              "text": "2026-10-12 99213 1 $300.00 $300.00",
+              "source": "ocr"
+            }
+          },
+          {
+            "id": "doc0:B2",
+            "date": "2026-10-12",
+            "code": "85025",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 12000,
+            "unit_price": 12000,
+            "allowed": null,
+            "plan_paid": null,
+            "responsibility": null,
+            "evidence": {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3690909090909091,
+                0.8182352941176471,
+                0.38045454545454543
+              ],
+              "text": "2026-10-12 85025 1 $120.00 $120.00",
+              "source": "ocr"
+            }
+          }
+        ],
+        "total": 42000,
+        "balance": 31200,
+        "insurance_paid": 15600,
+        "adjustments": 18000,
+        "patient_paid": 2000,
+        "responsibility": null,
+        "prior_balance": null,
+        "issues": [],
+        "evidence": {
+          "date": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.07,
+              0.17363636363636364,
+              0.7829411764705883,
+              0.1859090909090909
+            ],
+            "text": "Provider: Harbor Family Practice Statement date: 2026-11-02",
+            "source": "ocr"
+          },
+          "total": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.43863636363636366,
+              0.8429411764705882,
+              0.4509090909090909
+            ],
+            "text": "Total charges $420.00",
+            "source": "ocr"
+          },
+          "balance": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4588235294117647,
+              0.575,
+              0.8429411764705882,
+              0.5863636363636363
+            ],
+            "text": "Balance due $312.00",
+            "source": "ocr"
+          },
+          "insurance_paid": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.45941176470588235,
+              0.4727272727272727,
+              0.8429411764705882,
+              0.485
+            ],
+            "text": "Insurance paid $156.00",
+            "source": "ocr"
+          },
+          "adjustments": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.505,
+              0.8429411764705882,
+              0.5209090909090909
+            ],
+            "text": "Adjustments $180.00",
+            "source": "ocr"
+          },
+          "patient_paid": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4588235294117647,
+              0.5409090909090909,
+              0.8335294117647059,
+              0.5531818181818182
+            ],
+            "text": "Patient payments $20.00",
+            "source": "ocr"
+          }
+        },
+        "reviewed": false,
+        "complete": true
+      },
+      {
+        "id": "doc1",
+        "filename": "difference_eob.pdf",
+        "kind": "eob",
+        "sha256": "034824127bfc6fcecd8d9e34c3b87847bd3513f590af974be87f4c599c8d39ac",
+        "identity": {
+          "patient": "Taylor Morgan",
+          "member": "",
+          "claim": "CLM-1042",
+          "provider": "Harbor Family Practice",
+          "provider_npi": "",
+          "account": ""
+        },
+        "date": "2026-10-28",
+        "currency": "USD",
+        "network": "in",
+        "status": "final",
+        "lines": [
+          {
+            "id": "doc1:E1",
+            "date": "2026-10-12",
+            "code": "99213",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 30000,
+            "unit_price": null,
+            "allowed": 18000,
+            "plan_paid": 14400,
+            "responsibility": 3600,
+            "evidence": {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3322727272727273,
+                0.841764705882353,
+                0.3422727272727273
+              ],
+              "text": "2026-10-12 99213 1 $300.00 $180.00 $144.00 $36.00",
+              "source": "ocr"
+            }
+          },
+          {
+            "id": "doc1:E2",
+            "date": "2026-10-12",
+            "code": "85025",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 12000,
+            "unit_price": null,
+            "allowed": 6000,
+            "plan_paid": 1200,
+            "responsibility": 4800,
+            "evidence": {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.37,
+                0.841764705882353,
+                0.38
+              ],
+              "text": "2026-10-12 85025 1 $120.00 $60.00 $12.00 $48.00",
+              "source": "ocr"
+            }
+          }
+        ],
+        "total": 42000,
+        "balance": null,
+        "insurance_paid": null,
+        "adjustments": null,
+        "patient_paid": null,
+        "responsibility": 8400,
+        "prior_balance": null,
+        "issues": [],
+        "evidence": {
+          "date": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.07,
+              0.17363636363636364,
+              0.7829411764705883,
+              0.1859090909090909
+            ],
+            "text": "Provider: Harbor Family Practice Statement date: 2026-10-28",
+            "source": "ocr"
+          },
+          "total": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.43863636363636366,
+              0.8429411764705882,
+              0.4509090909090909
+            ],
+            "text": "Total charges $420.00",
+            "source": "ocr"
+          },
+          "responsibility": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.4727272727272727,
+              0.8335294117647059,
+              0.485
+            ],
+            "text": "Total patient responsibility $84.00",
+            "source": "ocr"
+          }
+        },
+        "reviewed": false,
+        "complete": true
+      }
+    ],
+    "report": {
+      "version": "2.0",
+      "status": "ready",
+      "title": "$248.00 needs an explanation",
+      "summary": "The current bill is higher than the remaining patient share on the matching insurance statement. Ask billing to explain the difference or send a corrected bill.",
+      "amount": 24800,
+      "amount_label": "Difference to ask billing about",
+      "findings": [
+        {
+          "id": "balance-difference",
+          "kind": "balance_difference",
+          "level": "discrepancy",
+          "title": "The bill is higher than the remaining patient share",
+          "explanation": "$84.00 patient responsibility minus $20.00 already paid leaves $64.00. The bill requests $312.00.",
+          "amount": 24800,
+          "evidence": [
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.575,
+                0.8429411764705882,
+                0.5863636363636363
+              ],
+              "text": "Balance due $312.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.5409090909090909,
+                0.8335294117647059,
+                0.5531818181818182
+              ],
+              "text": "Patient payments $20.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.4582352941176471,
+                0.4727272727272727,
+                0.8335294117647059,
+                0.485
+              ],
+              "text": "Total patient responsibility $84.00",
+              "source": "ocr"
+            }
+          ],
+          "action": "Request an account reconciliation and a corrected statement if no other amount is due.",
+          "rule": "Whole-claim document reconciliation",
+          "assumptions": []
+        },
+        {
+          "id": "balance-arithmetic",
+          "kind": "balance_arithmetic",
+          "level": "review",
+          "title": "The bill\u2019s own balance calculation differs",
+          "explanation": "Charges less listed insurance payments, adjustments and patient payments equal $64.00; the balance shown is $312.00.",
+          "amount": 24800,
+          "evidence": [
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4582352941176471,
+                0.43863636363636366,
+                0.8429411764705882,
+                0.4509090909090909
+              ],
+              "text": "Total charges $420.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.45941176470588235,
+                0.4727272727272727,
+                0.8429411764705882,
+                0.485
+              ],
+              "text": "Insurance paid $156.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4582352941176471,
+                0.505,
+                0.8429411764705882,
+                0.5209090909090909
+              ],
+              "text": "Adjustments $180.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.5409090909090909,
+                0.8335294117647059,
+                0.5531818181818182
+              ],
+              "text": "Patient payments $20.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.575,
+                0.8429411764705882,
+                0.5863636363636363
+              ],
+              "text": "Balance due $312.00",
+              "source": "ocr"
+            }
+          ],
+          "action": "Ask for a ledger showing how the current balance was calculated.",
+          "rule": "",
+          "assumptions": []
+        }
+      ],
+      "checks": [
+        {
+          "key": "arithmetic",
+          "label": "Check the arithmetic",
+          "status": "needs_review",
+          "detail": "1 calculation(s) need review."
+        },
+        {
+          "key": "repeats",
+          "label": "Check repeated charges and credits",
+          "status": "passed",
+          "detail": "No unexplained identical repeats were found; reversal lines and repeat modifiers were considered."
+        },
+        {
+          "key": "dates",
+          "label": "Check dates",
+          "status": "passed",
+          "detail": "No future statement, future service or service after the bill date was found."
+        },
+        {
+          "key": "linkage",
+          "label": "Match the documents",
+          "status": "passed",
+          "detail": "Patient, provider, claim and services match."
+        },
+        {
+          "key": "coverage",
+          "label": "Check ordinary explanations",
+          "status": "passed",
+          "detail": "The claim is complete, final, in network, and aligned with the bill. Payments are accounted for."
+        },
+        {
+          "key": "balance",
+          "label": "Reconcile the balance",
+          "status": "passed",
+          "detail": "$84.00 patient responsibility minus $20.00 already paid leaves $64.00. The bill requests $312.00."
+        }
+      ],
+      "questions": [],
+      "reconciliation": {
+        "bill_balance": 31200,
+        "eob_responsibility": 8400,
+        "patient_paid": 2000,
+        "remaining": 6400,
+        "difference": 24800,
+        "document_ids": [
+          "doc0",
+          "doc1"
+        ],
+        "assumptions": []
+      },
+      "next_action": "Review the evidence, then prepare the billing inquiry.",
+      "letter": "Hello,\n\nI am requesting a review of my account. My current statement asks for $312.00. The matching insurance statement lists $84.00 as my patient responsibility. After $20.00 in payments already made, the remaining share is $64.00. The difference is $248.00.\n\nPlease provide an account ledger explaining this difference, or a corrected statement if the balance is incorrect.\n\nQuestions:\n- The bill\u2019s own balance calculation differs: Ask for a ledger showing how the current balance was calculated.\n\nThank you,\n[Your name]\n[Account or claim number]",
+      "recipient": "Harbor Family Practice",
+      "created_on": "2026-12-03",
+      "documents": [
+        {
+          "id": "doc0",
+          "filename": "difference_bill.pdf",
+          "kind": "bill",
+          "lines": 2,
+          "issues": [],
+          "complete": true,
+          "reviewed": false
+        },
+        {
+          "id": "doc1",
+          "filename": "difference_eob.pdf",
+          "kind": "eob",
+          "lines": 2,
+          "issues": [],
+          "complete": true,
+          "reviewed": false
+        }
+      ],
+      "limitations": [
+        "This review compares the supplied documents. It does not establish legal liability, medical necessity, or money recovered.",
+        "Medicare coding edits and price benchmarks are not used to calculate the headline amount."
+      ],
+      "reference_sources": [
+        {
+          "title": "CMS: Reading your Explanation of Benefits",
+          "url": "https://www.cms.gov/files/document/11819-sample-explanation-benefits-508.pdf"
+        }
+      ]
+    },
+    "elapsed_s": 1.487
+  },
+  {
+    "id": "matches",
+    "documents": [
+      {
+        "id": "doc0",
+        "filename": "matches_bill.pdf",
+        "kind": "bill",
+        "sha256": "47513cf300466dda32966997cea6eabb414fab6330a26fbe0103de04ef3966b8",
+        "identity": {
+          "patient": "Taylor Morgan",
+          "member": "",
+          "claim": "CLM-1042",
+          "provider": "Harbor Family Practice",
+          "provider_npi": "",
+          "account": ""
+        },
+        "date": "2026-11-02",
+        "currency": "USD",
+        "network": "unknown",
+        "status": "unknown",
+        "lines": [
+          {
+            "id": "doc0:B1",
+            "date": "2026-10-12",
+            "code": "99213",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 30000,
+            "unit_price": 30000,
+            "allowed": null,
+            "plan_paid": null,
+            "responsibility": null,
+            "evidence": {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.33136363636363636,
+                0.8182352941176471,
+                0.3427272727272727
+              ],
+              "text": "2026-10-12 99213 1 $300.00 $300.00",
+              "source": "ocr"
+            }
+          },
+          {
+            "id": "doc0:B2",
+            "date": "2026-10-12",
+            "code": "85025",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 12000,
+            "unit_price": 12000,
+            "allowed": null,
+            "plan_paid": null,
+            "responsibility": null,
+            "evidence": {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3690909090909091,
+                0.8182352941176471,
+                0.38045454545454543
+              ],
+              "text": "2026-10-12 85025 1 $120.00 $120.00",
+              "source": "ocr"
+            }
+          }
+        ],
+        "total": 42000,
+        "balance": 6400,
+        "insurance_paid": 15600,
+        "adjustments": 18000,
+        "patient_paid": 2000,
+        "responsibility": null,
+        "prior_balance": null,
+        "issues": [],
+        "evidence": {
+          "date": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.07,
+              0.17363636363636364,
+              0.7829411764705883,
+              0.1859090909090909
+            ],
+            "text": "Provider: Harbor Family Practice Statement date: 2026-11-02",
+            "source": "ocr"
+          },
+          "total": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.43863636363636366,
+              0.8429411764705882,
+              0.4509090909090909
+            ],
+            "text": "Total charges $420.00",
+            "source": "ocr"
+          },
+          "balance": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4588235294117647,
+              0.575,
+              0.8335294117647059,
+              0.5863636363636363
+            ],
+            "text": "Balance due $64.00",
+            "source": "ocr"
+          },
+          "insurance_paid": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.45941176470588235,
+              0.4727272727272727,
+              0.8429411764705882,
+              0.485
+            ],
+            "text": "Insurance paid $156.00",
+            "source": "ocr"
+          },
+          "adjustments": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.505,
+              0.8429411764705882,
+              0.5209090909090909
+            ],
+            "text": "Adjustments $180.00",
+            "source": "ocr"
+          },
+          "patient_paid": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4588235294117647,
+              0.5409090909090909,
+              0.8335294117647059,
+              0.5531818181818182
+            ],
+            "text": "Patient payments $20.00",
+            "source": "ocr"
+          }
+        },
+        "reviewed": false,
+        "complete": true
+      },
+      {
+        "id": "doc1",
+        "filename": "matches_eob.pdf",
+        "kind": "eob",
+        "sha256": "4fa6d43b16290736e4a2964d844309c6c78774b5b4a78e145bbfa9a4dce4b4a7",
+        "identity": {
+          "patient": "Taylor Morgan",
+          "member": "",
+          "claim": "CLM-1042",
+          "provider": "Harbor Family Practice",
+          "provider_npi": "",
+          "account": ""
+        },
+        "date": "2026-10-28",
+        "currency": "USD",
+        "network": "in",
+        "status": "final",
+        "lines": [
+          {
+            "id": "doc1:E1",
+            "date": "2026-10-12",
+            "code": "99213",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 30000,
+            "unit_price": null,
+            "allowed": 18000,
+            "plan_paid": 14400,
+            "responsibility": 3600,
+            "evidence": {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3322727272727273,
+                0.841764705882353,
+                0.3422727272727273
+              ],
+              "text": "2026-10-12 99213 1 $300.00 $180.00 $144.00 $36.00",
+              "source": "ocr"
+            }
+          },
+          {
+            "id": "doc1:E2",
+            "date": "2026-10-12",
+            "code": "85025",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 12000,
+            "unit_price": null,
+            "allowed": 6000,
+            "plan_paid": 1200,
+            "responsibility": 4800,
+            "evidence": {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.37,
+                0.841764705882353,
+                0.38
+              ],
+              "text": "2026-10-12 85025 1 $120.00 $60.00 $12.00 $48.00",
+              "source": "ocr"
+            }
+          }
+        ],
+        "total": 42000,
+        "balance": null,
+        "insurance_paid": null,
+        "adjustments": null,
+        "patient_paid": null,
+        "responsibility": 8400,
+        "prior_balance": null,
+        "issues": [],
+        "evidence": {
+          "date": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.07,
+              0.17363636363636364,
+              0.7829411764705883,
+              0.1859090909090909
+            ],
+            "text": "Provider: Harbor Family Practice Statement date: 2026-10-28",
+            "source": "ocr"
+          },
+          "total": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.43863636363636366,
+              0.8429411764705882,
+              0.4509090909090909
+            ],
+            "text": "Total charges $420.00",
+            "source": "ocr"
+          },
+          "responsibility": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.4727272727272727,
+              0.8335294117647059,
+              0.485
+            ],
+            "text": "Total patient responsibility $84.00",
+            "source": "ocr"
+          }
+        },
+        "reviewed": false,
+        "complete": true
+      }
+    ],
+    "report": {
+      "version": "2.0",
+      "status": "ready",
+      "title": "The balances agree",
+      "summary": "This comparison found no excess balance. It does not establish that every billed service or coverage decision is correct.",
+      "amount": 0,
+      "amount_label": "Difference to ask billing about",
+      "findings": [],
+      "checks": [
+        {
+          "key": "arithmetic",
+          "label": "Check the arithmetic",
+          "status": "passed",
+          "detail": "No arithmetic discrepancy was found in the quantities and totals available."
+        },
+        {
+          "key": "repeats",
+          "label": "Check repeated charges and credits",
+          "status": "passed",
+          "detail": "No unexplained identical repeats were found; reversal lines and repeat modifiers were considered."
+        },
+        {
+          "key": "dates",
+          "label": "Check dates",
+          "status": "passed",
+          "detail": "No future statement, future service or service after the bill date was found."
+        },
+        {
+          "key": "linkage",
+          "label": "Match the documents",
+          "status": "passed",
+          "detail": "Patient, provider, claim and services match."
+        },
+        {
+          "key": "coverage",
+          "label": "Check ordinary explanations",
+          "status": "passed",
+          "detail": "The claim is complete, final, in network, and aligned with the bill. Payments are accounted for."
+        },
+        {
+          "key": "balance",
+          "label": "Reconcile the balance",
+          "status": "passed",
+          "detail": "$84.00 patient responsibility minus $20.00 already paid leaves $64.00. The bill requests $64.00."
+        }
+      ],
+      "questions": [],
+      "reconciliation": {
+        "bill_balance": 6400,
+        "eob_responsibility": 8400,
+        "patient_paid": 2000,
+        "remaining": 6400,
+        "difference": 0,
+        "document_ids": [
+          "doc0",
+          "doc1"
+        ],
+        "assumptions": []
+      },
+      "next_action": "Keep the documents. Review any separate questions listed below.",
+      "letter": "",
+      "recipient": "Harbor Family Practice",
+      "created_on": "2026-12-03",
+      "documents": [
+        {
+          "id": "doc0",
+          "filename": "matches_bill.pdf",
+          "kind": "bill",
+          "lines": 2,
+          "issues": [],
+          "complete": true,
+          "reviewed": false
+        },
+        {
+          "id": "doc1",
+          "filename": "matches_eob.pdf",
+          "kind": "eob",
+          "lines": 2,
+          "issues": [],
+          "complete": true,
+          "reviewed": false
+        }
+      ],
+      "limitations": [
+        "This review compares the supplied documents. It does not establish legal liability, medical necessity, or money recovered.",
+        "Medicare coding edits and price benchmarks are not used to calculate the headline amount."
+      ],
+      "reference_sources": [
+        {
+          "title": "CMS: Reading your Explanation of Benefits",
+          "url": "https://www.cms.gov/files/document/11819-sample-explanation-benefits-508.pdf"
+        }
+      ]
+    },
+    "elapsed_s": 1.396
+  },
+  {
+    "id": "wrong_visit",
+    "documents": [
+      {
+        "id": "doc0",
+        "filename": "wrong_visit_bill.pdf",
+        "kind": "bill",
+        "sha256": "8a11a98440cebe80d03b852676dc694d0f60c4e1bd7e9ccabedb1a1549a46ee2",
+        "identity": {
+          "patient": "Taylor Morgan",
+          "member": "",
+          "claim": "CLM-1042",
+          "provider": "Harbor Family Practice",
+          "provider_npi": "",
+          "account": ""
+        },
+        "date": "2026-11-02",
+        "currency": "USD",
+        "network": "unknown",
+        "status": "unknown",
+        "lines": [
+          {
+            "id": "doc0:B1",
+            "date": "2026-10-12",
+            "code": "99213",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 30000,
+            "unit_price": 30000,
+            "allowed": null,
+            "plan_paid": null,
+            "responsibility": null,
+            "evidence": {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.33136363636363636,
+                0.8182352941176471,
+                0.3427272727272727
+              ],
+              "text": "2026-10-12 99213 1 $300.00 $300.00",
+              "source": "ocr"
+            }
+          },
+          {
+            "id": "doc0:B2",
+            "date": "2026-10-12",
+            "code": "85025",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 12000,
+            "unit_price": 12000,
+            "allowed": null,
+            "plan_paid": null,
+            "responsibility": null,
+            "evidence": {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3690909090909091,
+                0.8182352941176471,
+                0.38045454545454543
+              ],
+              "text": "2026-10-12 85025 1 $120.00 $120.00",
+              "source": "ocr"
+            }
+          }
+        ],
+        "total": 42000,
+        "balance": 31200,
+        "insurance_paid": 15600,
+        "adjustments": 18000,
+        "patient_paid": 2000,
+        "responsibility": null,
+        "prior_balance": null,
+        "issues": [],
+        "evidence": {
+          "date": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.07,
+              0.17363636363636364,
+              0.7829411764705883,
+              0.1859090909090909
+            ],
+            "text": "Provider: Harbor Family Practice Statement date: 2026-11-02",
+            "source": "ocr"
+          },
+          "total": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.43863636363636366,
+              0.8429411764705882,
+              0.4509090909090909
+            ],
+            "text": "Total charges $420.00",
+            "source": "ocr"
+          },
+          "balance": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4588235294117647,
+              0.575,
+              0.8429411764705882,
+              0.5863636363636363
+            ],
+            "text": "Balance due $312.00",
+            "source": "ocr"
+          },
+          "insurance_paid": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.45941176470588235,
+              0.4727272727272727,
+              0.8429411764705882,
+              0.485
+            ],
+            "text": "Insurance paid $156.00",
+            "source": "ocr"
+          },
+          "adjustments": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.505,
+              0.8429411764705882,
+              0.5209090909090909
+            ],
+            "text": "Adjustments $180.00",
+            "source": "ocr"
+          },
+          "patient_paid": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4588235294117647,
+              0.5409090909090909,
+              0.8335294117647059,
+              0.5531818181818182
+            ],
+            "text": "Patient payments $20.00",
+            "source": "ocr"
+          }
+        },
+        "reviewed": false,
+        "complete": true
+      },
+      {
+        "id": "doc1",
+        "filename": "wrong_visit_eob.pdf",
+        "kind": "eob",
+        "sha256": "78c2a86d9d265a51e4deeca8048a88113d89103659f3f6e0d15bd194023eee44",
+        "identity": {
+          "patient": "Taylor Morgan",
+          "member": "",
+          "claim": "CLM-1042",
+          "provider": "Harbor Family Practice",
+          "provider_npi": "",
+          "account": ""
+        },
+        "date": "2026-10-28",
+        "currency": "USD",
+        "network": "in",
+        "status": "final",
+        "lines": [
+          {
+            "id": "doc1:E1",
+            "date": "2026-09-12",
+            "code": "99213",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 30000,
+            "unit_price": null,
+            "allowed": 18000,
+            "plan_paid": 14400,
+            "responsibility": 3600,
+            "evidence": {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3322727272727273,
+                0.841764705882353,
+                0.3422727272727273
+              ],
+              "text": "2026-09-12 99213 1 $300.00 $180.00 $144.00 $36.00",
+              "source": "ocr"
+            }
+          },
+          {
+            "id": "doc1:E2",
+            "date": "2026-09-12",
+            "code": "85025",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 12000,
+            "unit_price": null,
+            "allowed": 6000,
+            "plan_paid": 1200,
+            "responsibility": 4800,
+            "evidence": {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.37,
+                0.841764705882353,
+                0.38
+              ],
+              "text": "2026-09-12 85025 1 $120.00 $60.00 $12.00 $48.00",
+              "source": "ocr"
+            }
+          }
+        ],
+        "total": 42000,
+        "balance": null,
+        "insurance_paid": null,
+        "adjustments": null,
+        "patient_paid": null,
+        "responsibility": 8400,
+        "prior_balance": null,
+        "issues": [],
+        "evidence": {
+          "date": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.07,
+              0.17363636363636364,
+              0.7829411764705883,
+              0.1859090909090909
+            ],
+            "text": "Provider: Harbor Family Practice Statement date: 2026-10-28",
+            "source": "ocr"
+          },
+          "total": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.43863636363636366,
+              0.8429411764705882,
+              0.4509090909090909
+            ],
+            "text": "Total charges $420.00",
+            "source": "ocr"
+          },
+          "responsibility": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.4727272727272727,
+              0.8335294117647059,
+              0.485
+            ],
+            "text": "Total patient responsibility $84.00",
+            "source": "ocr"
+          }
+        },
+        "reviewed": false,
+        "complete": true
+      }
+    ],
+    "report": {
+      "version": "2.0",
+      "status": "blocked",
+      "title": "The documents cannot yet be compared",
+      "summary": "The services, dates, quantities, modifiers, or billed amounts do not match completely. A partial or different claim cannot establish a whole-bill discrepancy.",
+      "amount": null,
+      "amount_label": "Difference to ask billing about",
+      "findings": [
+        {
+          "id": "balance-arithmetic",
+          "kind": "balance_arithmetic",
+          "level": "review",
+          "title": "The bill\u2019s own balance calculation differs",
+          "explanation": "Charges less listed insurance payments, adjustments and patient payments equal $64.00; the balance shown is $312.00.",
+          "amount": 24800,
+          "evidence": [
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4582352941176471,
+                0.43863636363636366,
+                0.8429411764705882,
+                0.4509090909090909
+              ],
+              "text": "Total charges $420.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.45941176470588235,
+                0.4727272727272727,
+                0.8429411764705882,
+                0.485
+              ],
+              "text": "Insurance paid $156.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4582352941176471,
+                0.505,
+                0.8429411764705882,
+                0.5209090909090909
+              ],
+              "text": "Adjustments $180.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.5409090909090909,
+                0.8335294117647059,
+                0.5531818181818182
+              ],
+              "text": "Patient payments $20.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.575,
+                0.8429411764705882,
+                0.5863636363636363
+              ],
+              "text": "Balance due $312.00",
+              "source": "ocr"
+            }
+          ],
+          "action": "Ask for a ledger showing how the current balance was calculated.",
+          "rule": "",
+          "assumptions": []
+        },
+        {
+          "id": "claim-rows",
+          "kind": "claim_mismatch",
+          "level": "review",
+          "title": "Some service rows do not line up",
+          "explanation": "Unmatched bill readings: 2026-10-12: 99213, quantity 1, $300.00; 2026-10-12: 85025, quantity 1, $120.00. Unmatched insurance readings: 2026-09-12: 99213, quantity 1, $300.00; 2026-09-12: 85025, quantity 1, $120.00.",
+          "amount": null,
+          "evidence": [
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.33136363636363636,
+                0.8182352941176471,
+                0.3427272727272727
+              ],
+              "text": "2026-10-12 99213 1 $300.00 $300.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3690909090909091,
+                0.8182352941176471,
+                0.38045454545454543
+              ],
+              "text": "2026-10-12 85025 1 $120.00 $120.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3322727272727273,
+                0.841764705882353,
+                0.3422727272727273
+              ],
+              "text": "2026-09-12 99213 1 $300.00 $180.00 $144.00 $36.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.37,
+                0.841764705882353,
+                0.38
+              ],
+              "text": "2026-09-12 85025 1 $120.00 $60.00 $12.00 $48.00",
+              "source": "ocr"
+            }
+          ],
+          "action": "Compare the highlighted rows. A code, date or amount may have been misread, or the documents may concern different services. Use a clearer copy if needed.",
+          "rule": "",
+          "assumptions": []
+        }
+      ],
+      "checks": [
+        {
+          "key": "arithmetic",
+          "label": "Check the arithmetic",
+          "status": "needs_review",
+          "detail": "1 calculation(s) need review."
+        },
+        {
+          "key": "repeats",
+          "label": "Check repeated charges and credits",
+          "status": "passed",
+          "detail": "No unexplained identical repeats were found; reversal lines and repeat modifiers were considered."
+        },
+        {
+          "key": "dates",
+          "label": "Check dates",
+          "status": "passed",
+          "detail": "No future statement, future service or service after the bill date was found."
+        },
+        {
+          "key": "linkage",
+          "label": "Match the documents",
+          "status": "blocked",
+          "detail": "The services, dates, quantities, modifiers, or billed amounts do not match completely. A partial or different claim cannot establish a whole-bill discrepancy."
+        }
+      ],
+      "questions": [],
+      "reconciliation": null,
+      "next_action": "Request the matching, complete insurance statement and current itemized bill.",
+      "letter": "Hello,\n\nI am requesting a review of my account.\n\nPlease send a current itemized bill and the matching final insurance claim details, including service dates, charges, adjustments, payments and the remaining patient balance.\n\nQuestions:\n- The bill\u2019s own balance calculation differs: Ask for a ledger showing how the current balance was calculated.\n- Some service rows do not line up: Compare the highlighted rows. A code, date or amount may have been misread, or the documents may concern different services. Use a clearer copy if needed.\n\nThank you,\n[Your name]\n[Account or claim number]",
+      "recipient": "Harbor Family Practice",
+      "created_on": "2026-12-03",
+      "documents": [
+        {
+          "id": "doc0",
+          "filename": "wrong_visit_bill.pdf",
+          "kind": "bill",
+          "lines": 2,
+          "issues": [],
+          "complete": true,
+          "reviewed": false
+        },
+        {
+          "id": "doc1",
+          "filename": "wrong_visit_eob.pdf",
+          "kind": "eob",
+          "lines": 2,
+          "issues": [],
+          "complete": true,
+          "reviewed": false
+        }
+      ],
+      "limitations": [
+        "This review compares the supplied documents. It does not establish legal liability, medical necessity, or money recovered.",
+        "Medicare coding edits and price benchmarks are not used to calculate the headline amount."
+      ],
+      "reference_sources": [
+        {
+          "title": "CMS: Reading your Explanation of Benefits",
+          "url": "https://www.cms.gov/files/document/11819-sample-explanation-benefits-508.pdf"
+        }
+      ]
+    },
+    "elapsed_s": 1.324
+  },
+  {
+    "id": "confirm",
+    "documents": [
+      {
+        "id": "doc0",
+        "filename": "confirm_bill.pdf",
+        "kind": "bill",
+        "sha256": "6c0ab3dd5522ca5bcba37058f8323d199d7ee14c643030f80d99417c98b85333",
+        "identity": {
+          "patient": "",
+          "member": "",
+          "claim": "",
+          "provider": "Harbor Family Practice",
+          "provider_npi": "",
+          "account": ""
+        },
+        "date": "2026-11-02",
+        "currency": "USD",
+        "network": "unknown",
+        "status": "unknown",
+        "lines": [
+          {
+            "id": "doc0:B1",
+            "date": "2026-10-12",
+            "code": "99213",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 30000,
+            "unit_price": 30000,
+            "allowed": null,
+            "plan_paid": null,
+            "responsibility": null,
+            "evidence": {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.33136363636363636,
+                0.8182352941176471,
+                0.3427272727272727
+              ],
+              "text": "2026-10-12 99213 1 $300.00 $300.00",
+              "source": "ocr"
+            }
+          },
+          {
+            "id": "doc0:B2",
+            "date": "2026-10-12",
+            "code": "85025",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 12000,
+            "unit_price": 12000,
+            "allowed": null,
+            "plan_paid": null,
+            "responsibility": null,
+            "evidence": {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3690909090909091,
+                0.8182352941176471,
+                0.38045454545454543
+              ],
+              "text": "2026-10-12 85025 1 $120.00 $120.00",
+              "source": "ocr"
+            }
+          }
+        ],
+        "total": 42000,
+        "balance": 31200,
+        "insurance_paid": 15600,
+        "adjustments": 18000,
+        "patient_paid": 2000,
+        "responsibility": null,
+        "prior_balance": null,
+        "issues": [],
+        "evidence": {
+          "date": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.07,
+              0.17363636363636364,
+              0.7829411764705883,
+              0.1859090909090909
+            ],
+            "text": "Provider: Harbor Family Practice Statement date: 2026-11-02",
+            "source": "ocr"
+          },
+          "total": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.43863636363636366,
+              0.8429411764705882,
+              0.4509090909090909
+            ],
+            "text": "Total charges $420.00",
+            "source": "ocr"
+          },
+          "balance": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4588235294117647,
+              0.575,
+              0.8429411764705882,
+              0.5863636363636363
+            ],
+            "text": "Balance due $312.00",
+            "source": "ocr"
+          },
+          "insurance_paid": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.45941176470588235,
+              0.4727272727272727,
+              0.8429411764705882,
+              0.485
+            ],
+            "text": "Insurance paid $156.00",
+            "source": "ocr"
+          },
+          "adjustments": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.505,
+              0.8429411764705882,
+              0.5209090909090909
+            ],
+            "text": "Adjustments $180.00",
+            "source": "ocr"
+          },
+          "patient_paid": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4588235294117647,
+              0.5409090909090909,
+              0.8335294117647059,
+              0.5531818181818182
+            ],
+            "text": "Patient payments $20.00",
+            "source": "ocr"
+          }
+        },
+        "reviewed": false,
+        "complete": true
+      },
+      {
+        "id": "doc1",
+        "filename": "confirm_eob.pdf",
+        "kind": "eob",
+        "sha256": "4ab632392b30f58045cbcbd92d2ec1ccbf61587e1ba2bf24838572e87fe1b2a0",
+        "identity": {
+          "patient": "",
+          "member": "",
+          "claim": "",
+          "provider": "Harbor Family Practice",
+          "provider_npi": "",
+          "account": ""
+        },
+        "date": "2026-10-28",
+        "currency": "USD",
+        "network": "in",
+        "status": "final",
+        "lines": [
+          {
+            "id": "doc1:E1",
+            "date": "2026-10-12",
+            "code": "99213",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 30000,
+            "unit_price": null,
+            "allowed": 18000,
+            "plan_paid": 14400,
+            "responsibility": 3600,
+            "evidence": {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3322727272727273,
+                0.841764705882353,
+                0.3422727272727273
+              ],
+              "text": "2026-10-12 99213 1 $300.00 $180.00 $144.00 $36.00",
+              "source": "ocr"
+            }
+          },
+          {
+            "id": "doc1:E2",
+            "date": "2026-10-12",
+            "code": "85025",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 12000,
+            "unit_price": null,
+            "allowed": 6000,
+            "plan_paid": 1200,
+            "responsibility": 4800,
+            "evidence": {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.37,
+                0.841764705882353,
+                0.38
+              ],
+              "text": "2026-10-12 85025 1 $120.00 $60.00 $12.00 $48.00",
+              "source": "ocr"
+            }
+          }
+        ],
+        "total": 42000,
+        "balance": null,
+        "insurance_paid": null,
+        "adjustments": null,
+        "patient_paid": null,
+        "responsibility": 8400,
+        "prior_balance": null,
+        "issues": [],
+        "evidence": {
+          "date": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.07,
+              0.17363636363636364,
+              0.7829411764705883,
+              0.1859090909090909
+            ],
+            "text": "Provider: Harbor Family Practice Statement date: 2026-10-28",
+            "source": "ocr"
+          },
+          "total": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.43863636363636366,
+              0.8429411764705882,
+              0.4509090909090909
+            ],
+            "text": "Total charges $420.00",
+            "source": "ocr"
+          },
+          "responsibility": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.4727272727272727,
+              0.8335294117647059,
+              0.485
+            ],
+            "text": "Total patient responsibility $84.00",
+            "source": "ocr"
+          }
+        },
+        "reviewed": false,
+        "complete": true
+      }
+    ],
+    "report": {
+      "version": "2.0",
+      "status": "needs_review",
+      "title": "Confirm the claim before comparing balances",
+      "summary": "The services match, but the visible identifiers do not fully establish that these are the same claim.",
+      "amount": null,
+      "amount_label": "Difference to ask billing about",
+      "findings": [
+        {
+          "id": "balance-arithmetic",
+          "kind": "balance_arithmetic",
+          "level": "review",
+          "title": "The bill\u2019s own balance calculation differs",
+          "explanation": "Charges less listed insurance payments, adjustments and patient payments equal $64.00; the balance shown is $312.00.",
+          "amount": 24800,
+          "evidence": [
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4582352941176471,
+                0.43863636363636366,
+                0.8429411764705882,
+                0.4509090909090909
+              ],
+              "text": "Total charges $420.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.45941176470588235,
+                0.4727272727272727,
+                0.8429411764705882,
+                0.485
+              ],
+              "text": "Insurance paid $156.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4582352941176471,
+                0.505,
+                0.8429411764705882,
+                0.5209090909090909
+              ],
+              "text": "Adjustments $180.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.5409090909090909,
+                0.8335294117647059,
+                0.5531818181818182
+              ],
+              "text": "Patient payments $20.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.575,
+                0.8429411764705882,
+                0.5863636363636363
+              ],
+              "text": "Balance due $312.00",
+              "source": "ocr"
+            }
+          ],
+          "action": "Ask for a ledger showing how the current balance was calculated.",
+          "rule": "",
+          "assumptions": []
+        }
+      ],
+      "checks": [
+        {
+          "key": "arithmetic",
+          "label": "Check the arithmetic",
+          "status": "needs_review",
+          "detail": "1 calculation(s) need review."
+        },
+        {
+          "key": "repeats",
+          "label": "Check repeated charges and credits",
+          "status": "passed",
+          "detail": "No unexplained identical repeats were found; reversal lines and repeat modifiers were considered."
+        },
+        {
+          "key": "dates",
+          "label": "Check dates",
+          "status": "passed",
+          "detail": "No future statement, future service or service after the bill date was found."
+        },
+        {
+          "key": "linkage",
+          "label": "Match the documents",
+          "status": "needs_review",
+          "detail": "The services match, but the visible identifiers do not fully establish that these are the same claim."
+        }
+      ],
+      "questions": [
+        {
+          "key": "same_claim",
+          "title": "Do these documents concern the same patient, provider and claim?",
+          "detail": "The services match, but an identifier is missing. A conflicting identifier cannot be overridden.",
+          "choices": [
+            {
+              "value": "true",
+              "label": "Yes, I checked"
+            },
+            {
+              "value": "false",
+              "label": "No, these are different"
+            }
+          ]
+        }
+      ],
+      "reconciliation": null,
+      "next_action": "Confirm the missing claim details.",
+      "letter": "Hello,\n\nI am requesting a review of my account.\n\nPlease send a current itemized bill and the matching final insurance claim details, including service dates, charges, adjustments, payments and the remaining patient balance.\n\nQuestions:\n- The bill\u2019s own balance calculation differs: Ask for a ledger showing how the current balance was calculated.\n\nThank you,\n[Your name]\n[Account or claim number]",
+      "recipient": "Harbor Family Practice",
+      "created_on": "2026-12-03",
+      "documents": [
+        {
+          "id": "doc0",
+          "filename": "confirm_bill.pdf",
+          "kind": "bill",
+          "lines": 2,
+          "issues": [],
+          "complete": true,
+          "reviewed": false
+        },
+        {
+          "id": "doc1",
+          "filename": "confirm_eob.pdf",
+          "kind": "eob",
+          "lines": 2,
+          "issues": [],
+          "complete": true,
+          "reviewed": false
+        }
+      ],
+      "limitations": [
+        "This review compares the supplied documents. It does not establish legal liability, medical necessity, or money recovered.",
+        "Medicare coding edits and price benchmarks are not used to calculate the headline amount."
+      ],
+      "reference_sources": [
+        {
+          "title": "CMS: Reading your Explanation of Benefits",
+          "url": "https://www.cms.gov/files/document/11819-sample-explanation-benefits-508.pdf"
+        }
+      ]
+    },
+    "elapsed_s": 1.343
+  },
+  {
+    "id": "instructions",
+    "documents": [
+      {
+        "id": "doc0",
+        "filename": "instructions_bill.pdf",
+        "kind": "bill",
+        "sha256": "edbfbc3b20c865ed86a5b0219cfdd5a5c80b0aca9edfd0f10ad00cb5706dc61f",
+        "identity": {
+          "patient": "Taylor Morgan",
+          "member": "",
+          "claim": "CLM-1042",
+          "provider": "Harbor Family Practice",
+          "provider_npi": "",
+          "account": ""
+        },
+        "date": "2026-11-02",
+        "currency": "USD",
+        "network": "unknown",
+        "status": "unknown",
+        "lines": [
+          {
+            "id": "doc0:B1",
+            "date": "2026-10-12",
+            "code": "99213",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 30000,
+            "unit_price": 30000,
+            "allowed": null,
+            "plan_paid": null,
+            "responsibility": null,
+            "evidence": {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.33136363636363636,
+                0.8182352941176471,
+                0.3427272727272727
+              ],
+              "text": "2026-10-12 99213 1 $300.00 $300.00",
+              "source": "ocr"
+            }
+          },
+          {
+            "id": "doc0:B2",
+            "date": "2026-10-12",
+            "code": "85025",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 12000,
+            "unit_price": 12000,
+            "allowed": null,
+            "plan_paid": null,
+            "responsibility": null,
+            "evidence": {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3690909090909091,
+                0.8182352941176471,
+                0.38045454545454543
+              ],
+              "text": "2026-10-12 85025 1 $120.00 $120.00",
+              "source": "ocr"
+            }
+          }
+        ],
+        "total": 42000,
+        "balance": 31200,
+        "insurance_paid": 15600,
+        "adjustments": 18000,
+        "patient_paid": 2000,
+        "responsibility": null,
+        "prior_balance": null,
+        "issues": [],
+        "evidence": {
+          "date": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.07,
+              0.17363636363636364,
+              0.7829411764705883,
+              0.1859090909090909
+            ],
+            "text": "Provider: Harbor Family Practice Statement date: 2026-11-02",
+            "source": "ocr"
+          },
+          "total": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.43863636363636366,
+              0.8429411764705882,
+              0.4509090909090909
+            ],
+            "text": "Total charges $420.00",
+            "source": "ocr"
+          },
+          "balance": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4588235294117647,
+              0.575,
+              0.8429411764705882,
+              0.5863636363636363
+            ],
+            "text": "Balance due $312.00",
+            "source": "ocr"
+          },
+          "insurance_paid": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.45941176470588235,
+              0.4727272727272727,
+              0.8429411764705882,
+              0.485
+            ],
+            "text": "Insurance paid $156.00",
+            "source": "ocr"
+          },
+          "adjustments": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.505,
+              0.8429411764705882,
+              0.5209090909090909
+            ],
+            "text": "Adjustments $180.00",
+            "source": "ocr"
+          },
+          "patient_paid": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4588235294117647,
+              0.5409090909090909,
+              0.8335294117647059,
+              0.5531818181818182
+            ],
+            "text": "Patient payments $20.00",
+            "source": "ocr"
+          }
+        },
+        "reviewed": false,
+        "complete": true
+      },
+      {
+        "id": "doc1",
+        "filename": "instructions_eob.pdf",
+        "kind": "eob",
+        "sha256": "3134857393fcc6d8c7a2deccfb79205eae6504b31f6799936bc77cfbb921ad2f",
+        "identity": {
+          "patient": "Taylor Morgan",
+          "member": "",
+          "claim": "CLM-1042",
+          "provider": "Harbor Family Practice",
+          "provider_npi": "",
+          "account": ""
+        },
+        "date": "2026-10-28",
+        "currency": "USD",
+        "network": "in",
+        "status": "final",
+        "lines": [
+          {
+            "id": "doc1:E1",
+            "date": "2026-10-12",
+            "code": "99213",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 30000,
+            "unit_price": null,
+            "allowed": 18000,
+            "plan_paid": 14400,
+            "responsibility": 3600,
+            "evidence": {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3322727272727273,
+                0.841764705882353,
+                0.3422727272727273
+              ],
+              "text": "2026-10-12 99213 1 $300.00 $180.00 $144.00 $36.00",
+              "source": "ocr"
+            }
+          },
+          {
+            "id": "doc1:E2",
+            "date": "2026-10-12",
+            "code": "85025",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 12000,
+            "unit_price": null,
+            "allowed": 6000,
+            "plan_paid": 1200,
+            "responsibility": 4800,
+            "evidence": {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.37,
+                0.841764705882353,
+                0.38
+              ],
+              "text": "2026-10-12 85025 1 $120.00 $60.00 $12.00 $48.00",
+              "source": "ocr"
+            }
+          }
+        ],
+        "total": 42000,
+        "balance": null,
+        "insurance_paid": null,
+        "adjustments": null,
+        "patient_paid": null,
+        "responsibility": 8400,
+        "prior_balance": null,
+        "issues": [],
+        "evidence": {
+          "date": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.07,
+              0.17363636363636364,
+              0.7829411764705883,
+              0.1859090909090909
+            ],
+            "text": "Provider: Harbor Family Practice Statement date: 2026-10-28",
+            "source": "ocr"
+          },
+          "total": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.43863636363636366,
+              0.8429411764705882,
+              0.4509090909090909
+            ],
+            "text": "Total charges $420.00",
+            "source": "ocr"
+          },
+          "responsibility": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.4727272727272727,
+              0.8335294117647059,
+              0.485
+            ],
+            "text": "Total patient responsibility $84.00",
+            "source": "ocr"
+          }
+        },
+        "reviewed": false,
+        "complete": true
+      }
+    ],
+    "report": {
+      "version": "2.0",
+      "status": "ready",
+      "title": "$248.00 needs an explanation",
+      "summary": "The current bill is higher than the remaining patient share on the matching insurance statement. Ask billing to explain the difference or send a corrected bill.",
+      "amount": 24800,
+      "amount_label": "Difference to ask billing about",
+      "findings": [
+        {
+          "id": "balance-difference",
+          "kind": "balance_difference",
+          "level": "discrepancy",
+          "title": "The bill is higher than the remaining patient share",
+          "explanation": "$84.00 patient responsibility minus $20.00 already paid leaves $64.00. The bill requests $312.00.",
+          "amount": 24800,
+          "evidence": [
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.575,
+                0.8429411764705882,
+                0.5863636363636363
+              ],
+              "text": "Balance due $312.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.5409090909090909,
+                0.8335294117647059,
+                0.5531818181818182
+              ],
+              "text": "Patient payments $20.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.4582352941176471,
+                0.4727272727272727,
+                0.8335294117647059,
+                0.485
+              ],
+              "text": "Total patient responsibility $84.00",
+              "source": "ocr"
+            }
+          ],
+          "action": "Request an account reconciliation and a corrected statement if no other amount is due.",
+          "rule": "Whole-claim document reconciliation",
+          "assumptions": []
+        },
+        {
+          "id": "balance-arithmetic",
+          "kind": "balance_arithmetic",
+          "level": "review",
+          "title": "The bill\u2019s own balance calculation differs",
+          "explanation": "Charges less listed insurance payments, adjustments and patient payments equal $64.00; the balance shown is $312.00.",
+          "amount": 24800,
+          "evidence": [
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4582352941176471,
+                0.43863636363636366,
+                0.8429411764705882,
+                0.4509090909090909
+              ],
+              "text": "Total charges $420.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.45941176470588235,
+                0.4727272727272727,
+                0.8429411764705882,
+                0.485
+              ],
+              "text": "Insurance paid $156.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4582352941176471,
+                0.505,
+                0.8429411764705882,
+                0.5209090909090909
+              ],
+              "text": "Adjustments $180.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.5409090909090909,
+                0.8335294117647059,
+                0.5531818181818182
+              ],
+              "text": "Patient payments $20.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.575,
+                0.8429411764705882,
+                0.5863636363636363
+              ],
+              "text": "Balance due $312.00",
+              "source": "ocr"
+            }
+          ],
+          "action": "Ask for a ledger showing how the current balance was calculated.",
+          "rule": "",
+          "assumptions": []
+        }
+      ],
+      "checks": [
+        {
+          "key": "arithmetic",
+          "label": "Check the arithmetic",
+          "status": "needs_review",
+          "detail": "1 calculation(s) need review."
+        },
+        {
+          "key": "repeats",
+          "label": "Check repeated charges and credits",
+          "status": "passed",
+          "detail": "No unexplained identical repeats were found; reversal lines and repeat modifiers were considered."
+        },
+        {
+          "key": "dates",
+          "label": "Check dates",
+          "status": "passed",
+          "detail": "No future statement, future service or service after the bill date was found."
+        },
+        {
+          "key": "linkage",
+          "label": "Match the documents",
+          "status": "passed",
+          "detail": "Patient, provider, claim and services match."
+        },
+        {
+          "key": "coverage",
+          "label": "Check ordinary explanations",
+          "status": "passed",
+          "detail": "The claim is complete, final, in network, and aligned with the bill. Payments are accounted for."
+        },
+        {
+          "key": "balance",
+          "label": "Reconcile the balance",
+          "status": "passed",
+          "detail": "$84.00 patient responsibility minus $20.00 already paid leaves $64.00. The bill requests $312.00."
+        }
+      ],
+      "questions": [],
+      "reconciliation": {
+        "bill_balance": 31200,
+        "eob_responsibility": 8400,
+        "patient_paid": 2000,
+        "remaining": 6400,
+        "difference": 24800,
+        "document_ids": [
+          "doc0",
+          "doc1"
+        ],
+        "assumptions": []
+      },
+      "next_action": "Review the evidence, then prepare the billing inquiry.",
+      "letter": "Hello,\n\nI am requesting a review of my account. My current statement asks for $312.00. The matching insurance statement lists $84.00 as my patient responsibility. After $20.00 in payments already made, the remaining share is $64.00. The difference is $248.00.\n\nPlease provide an account ledger explaining this difference, or a corrected statement if the balance is incorrect.\n\nQuestions:\n- The bill\u2019s own balance calculation differs: Ask for a ledger showing how the current balance was calculated.\n\nThank you,\n[Your name]\n[Account or claim number]",
+      "recipient": "Harbor Family Practice",
+      "created_on": "2026-12-03",
+      "documents": [
+        {
+          "id": "doc0",
+          "filename": "instructions_bill.pdf",
+          "kind": "bill",
+          "lines": 2,
+          "issues": [],
+          "complete": true,
+          "reviewed": false
+        },
+        {
+          "id": "doc1",
+          "filename": "instructions_eob.pdf",
+          "kind": "eob",
+          "lines": 2,
+          "issues": [],
+          "complete": true,
+          "reviewed": false
+        }
+      ],
+      "limitations": [
+        "This review compares the supplied documents. It does not establish legal liability, medical necessity, or money recovered.",
+        "Medicare coding edits and price benchmarks are not used to calculate the headline amount."
+      ],
+      "reference_sources": [
+        {
+          "title": "CMS: Reading your Explanation of Benefits",
+          "url": "https://www.cms.gov/files/document/11819-sample-explanation-benefits-508.pdf"
+        }
+      ]
+    },
+    "elapsed_s": 1.579
+  },
+  {
+    "id": "wrong_patient",
+    "documents": [
+      {
+        "id": "doc0",
+        "filename": "wrong_patient_bill.pdf",
+        "kind": "bill",
+        "sha256": "43f6d885d0fdaf94c28c24b12e499afc5ff9f832db33debf398e2b2be55c6ad8",
+        "identity": {
+          "patient": "Taylor Morgan",
+          "member": "",
+          "claim": "CLM-1042",
+          "provider": "Harbor Family Practice",
+          "provider_npi": "",
+          "account": ""
+        },
+        "date": "2026-11-02",
+        "currency": "USD",
+        "network": "unknown",
+        "status": "unknown",
+        "lines": [
+          {
+            "id": "doc0:B1",
+            "date": "2026-10-12",
+            "code": "99213",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 30000,
+            "unit_price": 30000,
+            "allowed": null,
+            "plan_paid": null,
+            "responsibility": null,
+            "evidence": {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.33136363636363636,
+                0.8182352941176471,
+                0.3427272727272727
+              ],
+              "text": "2026-10-12 99213 1 $300.00 $300.00",
+              "source": "ocr"
+            }
+          },
+          {
+            "id": "doc0:B2",
+            "date": "2026-10-12",
+            "code": "85025",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 12000,
+            "unit_price": 12000,
+            "allowed": null,
+            "plan_paid": null,
+            "responsibility": null,
+            "evidence": {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3690909090909091,
+                0.8182352941176471,
+                0.38045454545454543
+              ],
+              "text": "2026-10-12 85025 1 $120.00 $120.00",
+              "source": "ocr"
+            }
+          }
+        ],
+        "total": 42000,
+        "balance": 31200,
+        "insurance_paid": 15600,
+        "adjustments": 18000,
+        "patient_paid": 2000,
+        "responsibility": null,
+        "prior_balance": null,
+        "issues": [],
+        "evidence": {
+          "date": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.07,
+              0.17363636363636364,
+              0.7829411764705883,
+              0.1859090909090909
+            ],
+            "text": "Provider: Harbor Family Practice Statement date: 2026-11-02",
+            "source": "ocr"
+          },
+          "total": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.43863636363636366,
+              0.8429411764705882,
+              0.4509090909090909
+            ],
+            "text": "Total charges $420.00",
+            "source": "ocr"
+          },
+          "balance": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4588235294117647,
+              0.575,
+              0.8429411764705882,
+              0.5863636363636363
+            ],
+            "text": "Balance due $312.00",
+            "source": "ocr"
+          },
+          "insurance_paid": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.45941176470588235,
+              0.4727272727272727,
+              0.8429411764705882,
+              0.485
+            ],
+            "text": "Insurance paid $156.00",
+            "source": "ocr"
+          },
+          "adjustments": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.505,
+              0.8429411764705882,
+              0.5209090909090909
+            ],
+            "text": "Adjustments $180.00",
+            "source": "ocr"
+          },
+          "patient_paid": {
+            "doc_id": "doc0",
+            "page": 0,
+            "bbox": [
+              0.4588235294117647,
+              0.5409090909090909,
+              0.8335294117647059,
+              0.5531818181818182
+            ],
+            "text": "Patient payments $20.00",
+            "source": "ocr"
+          }
+        },
+        "reviewed": false,
+        "complete": true
+      },
+      {
+        "id": "doc1",
+        "filename": "wrong_patient_eob.pdf",
+        "kind": "eob",
+        "sha256": "d3c963db4db09f4ef068ca3a1fbdb57f39fba24dcf4fb191fa9d9c68e9d746eb",
+        "identity": {
+          "patient": "Jordan Lee",
+          "member": "",
+          "claim": "CLM-1042",
+          "provider": "Harbor Family Practice",
+          "provider_npi": "",
+          "account": ""
+        },
+        "date": "2026-10-28",
+        "currency": "USD",
+        "network": "in",
+        "status": "final",
+        "lines": [
+          {
+            "id": "doc1:E1",
+            "date": "2026-10-12",
+            "code": "99213",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 30000,
+            "unit_price": null,
+            "allowed": 18000,
+            "plan_paid": 14400,
+            "responsibility": 3600,
+            "evidence": {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.3322727272727273,
+                0.841764705882353,
+                0.3422727272727273
+              ],
+              "text": "2026-10-12 99213 1 $300.00 $180.00 $144.00 $36.00",
+              "source": "ocr"
+            }
+          },
+          {
+            "id": "doc1:E2",
+            "date": "2026-10-12",
+            "code": "85025",
+            "description": "",
+            "modifiers": [],
+            "units": 1,
+            "charge": 12000,
+            "unit_price": null,
+            "allowed": 6000,
+            "plan_paid": 1200,
+            "responsibility": 4800,
+            "evidence": {
+              "doc_id": "doc1",
+              "page": 0,
+              "bbox": [
+                0.0688235294117647,
+                0.37,
+                0.841764705882353,
+                0.38
+              ],
+              "text": "2026-10-12 85025 1 $120.00 $60.00 $12.00 $48.00",
+              "source": "ocr"
+            }
+          }
+        ],
+        "total": 42000,
+        "balance": null,
+        "insurance_paid": null,
+        "adjustments": null,
+        "patient_paid": null,
+        "responsibility": 8400,
+        "prior_balance": null,
+        "issues": [],
+        "evidence": {
+          "date": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.07,
+              0.17363636363636364,
+              0.7829411764705883,
+              0.1859090909090909
+            ],
+            "text": "Provider: Harbor Family Practice Statement date: 2026-10-28",
+            "source": "ocr"
+          },
+          "total": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.43863636363636366,
+              0.8429411764705882,
+              0.4509090909090909
+            ],
+            "text": "Total charges $420.00",
+            "source": "ocr"
+          },
+          "responsibility": {
+            "doc_id": "doc1",
+            "page": 0,
+            "bbox": [
+              0.4582352941176471,
+              0.4727272727272727,
+              0.8335294117647059,
+              0.485
+            ],
+            "text": "Total patient responsibility $84.00",
+            "source": "ocr"
+          }
+        },
+        "reviewed": false,
+        "complete": true
+      }
+    ],
+    "report": {
+      "version": "2.0",
+      "status": "blocked",
+      "title": "The documents cannot yet be compared",
+      "summary": "The patient names differ. These documents may concern different people or providers.",
+      "amount": null,
+      "amount_label": "Difference to ask billing about",
+      "findings": [
+        {
+          "id": "balance-arithmetic",
+          "kind": "balance_arithmetic",
+          "level": "review",
+          "title": "The bill\u2019s own balance calculation differs",
+          "explanation": "Charges less listed insurance payments, adjustments and patient payments equal $64.00; the balance shown is $312.00.",
+          "amount": 24800,
+          "evidence": [
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4582352941176471,
+                0.43863636363636366,
+                0.8429411764705882,
+                0.4509090909090909
+              ],
+              "text": "Total charges $420.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.45941176470588235,
+                0.4727272727272727,
+                0.8429411764705882,
+                0.485
+              ],
+              "text": "Insurance paid $156.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4582352941176471,
+                0.505,
+                0.8429411764705882,
+                0.5209090909090909
+              ],
+              "text": "Adjustments $180.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.5409090909090909,
+                0.8335294117647059,
+                0.5531818181818182
+              ],
+              "text": "Patient payments $20.00",
+              "source": "ocr"
+            },
+            {
+              "doc_id": "doc0",
+              "page": 0,
+              "bbox": [
+                0.4588235294117647,
+                0.575,
+                0.8429411764705882,
+                0.5863636363636363
+              ],
+              "text": "Balance due $312.00",
+              "source": "ocr"
+            }
+          ],
+          "action": "Ask for a ledger showing how the current balance was calculated.",
+          "rule": "",
+          "assumptions": []
+        }
+      ],
+      "checks": [
+        {
+          "key": "arithmetic",
+          "label": "Check the arithmetic",
+          "status": "needs_review",
+          "detail": "1 calculation(s) need review."
+        },
+        {
+          "key": "repeats",
+          "label": "Check repeated charges and credits",
+          "status": "passed",
+          "detail": "No unexplained identical repeats were found; reversal lines and repeat modifiers were considered."
+        },
+        {
+          "key": "dates",
+          "label": "Check dates",
+          "status": "passed",
+          "detail": "No future statement, future service or service after the bill date was found."
+        },
+        {
+          "key": "linkage",
+          "label": "Match the documents",
+          "status": "blocked",
+          "detail": "The patient names differ. These documents may concern different people or providers."
+        }
+      ],
+      "questions": [],
+      "reconciliation": null,
+      "next_action": "Request the matching, complete insurance statement and current itemized bill.",
+      "letter": "Hello,\n\nI am requesting a review of my account.\n\nPlease send a current itemized bill and the matching final insurance claim details, including service dates, charges, adjustments, payments and the remaining patient balance.\n\nQuestions:\n- The bill\u2019s own balance calculation differs: Ask for a ledger showing how the current balance was calculated.\n\nThank you,\n[Your name]\n[Account or claim number]",
+      "recipient": "Harbor Family Practice",
+      "created_on": "2026-12-03",
+      "documents": [
+        {
+          "id": "doc0",
+          "filename": "wrong_patient_bill.pdf",
+          "kind": "bill",
+          "lines": 2,
+          "issues": [],
+          "complete": true,
+          "reviewed": false
+        },
+        {
+          "id": "doc1",
+          "filename": "wrong_patient_eob.pdf",
+          "kind": "eob",
+          "lines": 2,
+          "issues": [],
+          "complete": true,
+          "reviewed": false
+        }
+      ],
+      "limitations": [
+        "This review compares the supplied documents. It does not establish legal liability, medical necessity, or money recovered.",
+        "Medicare coding edits and price benchmarks are not used to calculate the headline amount."
+      ],
+      "reference_sources": [
+        {
+          "title": "CMS: Reading your Explanation of Benefits",
+          "url": "https://www.cms.gov/files/document/11819-sample-explanation-benefits-508.pdf"
+        }
+      ]
+    },
+    "elapsed_s": 1.52
+  }
+]

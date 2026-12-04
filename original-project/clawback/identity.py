@@ -1,0 +1,154 @@
+"""Conservative identity and claim linkage. Missing is distinct from conflicting."""
+
+from __future__ import annotations
+import re
+import unicodedata
+from collections import defaultdict
+from dataclasses import dataclass, field
+from clawback.domain import Document, Answers
+
+
+def normal(value: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKC", value).casefold())
+
+
+def active_lines(lines):
+    """Cancel exact charge/reversal pairs without guessing which other lines they amend."""
+    positive = defaultdict(list)
+    credits = []
+    for line in lines:
+        key = (
+            line.date,
+            line.code or normal(line.description),
+            tuple(sorted(line.modifiers)),
+            line.units,
+            abs(line.charge),
+        )
+        if line.charge < 0:
+            credits.append((key, line))
+        else:
+            positive[key].append(line)
+    unmatched = []
+    for key, line in credits:
+        if positive.get(key):
+            positive[key].pop()
+        else:
+            unmatched.append(line)
+    return [line for group in positive.values() for line in group] + unmatched
+
+
+def grouped(lines):
+    groups = defaultdict(lambda: [0, 0])
+    for line in active_lines(lines):
+        key = (line.date, line.code or normal(line.description), tuple(sorted(line.modifiers)))
+        groups[key][0] += line.units
+        groups[key][1] += line.charge
+    return dict(groups)
+
+
+def service_key(line) -> tuple:
+    # The billed amount is part of the key: a differently adjudicated or corrected
+    # claim is not silently treated as an equivalent document.
+    service = line.code or normal(line.description)
+    return (line.date, service, tuple(sorted(line.modifiers)), line.units, line.charge)
+
+
+@dataclass
+class Link:
+    status: str
+    reason: str
+    pairs: list[tuple[str, str]] = field(default_factory=list)
+    user_confirmed: bool = False
+    unmatched_bill: list = field(default_factory=list)
+    unmatched_insurance: list = field(default_factory=list)
+
+
+def link_documents(bill: Document, eobs: list[Document], answers: Answers) -> Link:
+    if not eobs:
+        return Link("missing", "Add the insurer’s explanation of benefits to compare what you owe.")
+    if any(not e.lines for e in eobs) or not bill.lines:
+        return Link("blocked", "An itemized service list is missing, so the documents cannot be matched reliably.")
+    if any(not line.date or not (line.code or normal(line.description)) for d in [bill, *eobs] for line in d.lines):
+        return Link(
+            "blocked",
+            "A service date or service description is missing. Confirm the source document before comparing balances.",
+        )
+    for eob in eobs:
+        for attr, label in [
+            ("patient", "patient names"),
+            ("member", "member identifiers"),
+            ("provider_npi", "provider identifiers"),
+            ("provider", "provider names"),
+        ]:
+            a, b = normal(getattr(bill.identity, attr)), normal(getattr(eob.identity, attr))
+            if a and b and a != b:
+                return Link(
+                    "conflict", f"The {label} differ. These documents may concern different people or providers."
+                )
+        # A bill with one claim ID must not be matched to an EOB for another claim.
+        a, b = normal(bill.identity.claim), normal(eob.identity.claim)
+        if a and b and a != b:
+            return Link("conflict", "The claim identifiers differ. Upload the matching insurance statement.")
+    # Reject overlapping EOBs even when uploaded as different files/versions.
+    claims = [normal(e.identity.claim) for e in eobs if e.identity.claim]
+    if len(claims) != len(set(claims)):
+        return Link(
+            "conflict",
+            "More than one insurance statement has the same claim identifier. Keep the latest final version.",
+        )
+    bk = grouped(bill.lines)
+    ek = grouped([x for d in eobs for x in d.lines])
+    if bk != ek:
+        return Link(
+            "blocked",
+            "The services, dates, quantities, modifiers, or billed amounts do not match completely. A partial or different claim cannot establish a whole-bill discrepancy.",
+            unmatched_bill=[
+                x for x in active_lines(bill.lines) if bk.get(service_key(x)[:3]) != ek.get(service_key(x)[:3])
+            ],
+            unmatched_insurance=[
+                x
+                for e in eobs
+                for x in active_lines(e.lines)
+                if bk.get(service_key(x)[:3]) != ek.get(service_key(x)[:3])
+            ],
+        )
+    # Many-to-one service rows can establish a whole-claim total. No individual
+    # patient-share attribution is inferred from a nonunique row assignment.
+    pairs = []
+    pools = defaultdict(list)
+    for e in eobs:
+        for line in active_lines(e.lines):
+            pools[service_key(line)].append(line.id)
+    for line in active_lines(bill.lines):
+        if pools[service_key(line)]:
+            pairs.append((line.id, pools[service_key(line)].pop()))
+    strong = all(
+        normal(bill.identity.patient)
+        and normal(bill.identity.patient) == normal(e.identity.patient)
+        and (
+            (
+                normal(bill.identity.provider_npi)
+                and normal(bill.identity.provider_npi) == normal(e.identity.provider_npi)
+            )
+            or (normal(bill.identity.provider) and normal(bill.identity.provider) == normal(e.identity.provider))
+        )
+        and normal(bill.identity.claim)
+        and normal(bill.identity.claim) == normal(e.identity.claim)
+        for e in eobs
+    )
+    if answers.same_claim is False:
+        return Link("conflict", "You indicated that these documents concern different claims.")
+    if not strong and answers.same_claim is not True:
+        return Link(
+            "confirmation",
+            "The services match, but the visible identifiers do not fully establish that these are the same claim.",
+            pairs,
+        )
+    return Link(
+        "matched",
+        "Patient, provider, claim and services match."
+        if strong
+        else "Services match; you confirmed the documents concern the same patient, provider and claim.",
+        pairs,
+        not strong,
+    )
