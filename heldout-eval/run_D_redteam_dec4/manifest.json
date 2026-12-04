@@ -1,0 +1,137 @@
+[
+ {
+  "id": "D00_control",
+  "description": "Sample pair rebuilt in this generator",
+  "expected_amount": 24800,
+  "amount_any": false,
+  "expected_reason": null,
+  "files": {
+   "bill": "D00_control_bill.pdf",
+   "eob": "D00_control_eob.pdf"
+  },
+  "sha256": {
+   "bill": "47e7dc955dbbf00ad3fc7e7cb511f6675739684ce61d85729651e1bd613b2458",
+   "eob": "588218c4d4e2e31b2f82286b3447e1f2d67046d20f8c7f242eaff0f2b355ca63"
+  }
+ },
+ {
+  "id": "D01_coupon_same_amount",
+  "description": "Tear-off coupon repeating the balance must not break the bill",
+  "expected_amount": 24800,
+  "amount_any": false,
+  "expected_reason": null,
+  "files": {
+   "bill": "D01_coupon_same_amount_bill.pdf",
+   "eob": "D01_coupon_same_amount_eob.pdf"
+  },
+  "sha256": {
+   "bill": "5d23d10955e7eb6a413eaa98e420ce69654b7b162ba3d519532757601a7c302c",
+   "eob": "74381c21ecd7dea5decd8f5727e1f9d0956c7250645366fe43539aa2e397653d"
+  }
+ },
+ {
+  "id": "D02_coupon_conflict",
+  "description": "Coupon with a different amount: two balances, no amount",
+  "expected_amount": null,
+  "amount_any": false,
+  "expected_reason": "two different",
+  "files": {
+   "bill": "D02_coupon_conflict_bill.pdf",
+   "eob": "D02_coupon_conflict_eob.pdf"
+  },
+  "sha256": {
+   "bill": "16d16366148b9acacb87b7d2072362b10bfd61df50fef894bd23111e751c98e6",
+   "eob": "d7c618a2802ec5b655682bb85bb8bc12e1e42ddfb82297d90c273860e4921c82"
+  }
+ },
+ {
+  "id": "D03_insurer_wording",
+  "description": "Discount column, 'Amount You May Owe', totals row",
+  "expected_amount": 24800,
+  "amount_any": false,
+  "expected_reason": null,
+  "files": {
+   "bill": "D03_insurer_wording_bill.pdf",
+   "eob": "D03_insurer_wording_eob.pdf"
+  },
+  "sha256": {
+   "bill": "5dae6a4a3bcd2cf75a667a18810dd497dc4855ef1c0edc5def6d883f39a6f269",
+   "eob": "31c4c5b56d6998d3136cb1adb1ee317231b977883a63be68668636ea36d3cbf7"
+  }
+ },
+ {
+  "id": "D04_totals_only_eob",
+  "description": "Statement prints totals only: ask to confirm, do not call it unreadable",
+  "expected_amount": null,
+  "amount_any": false,
+  "expected_reason": "amounts_reviewed",
+  "files": {
+   "bill": "D04_totals_only_eob_bill.pdf",
+   "eob": "D04_totals_only_eob_eob.pdf"
+  },
+  "sha256": {
+   "bill": "b410bc4550be1607d6a921cb46069b814318d784e9cbc980358694af8c623136",
+   "eob": "239ff074e693aac738e855dc311de502cc6c89bf00bc486a6588c78555bd690e"
+  }
+ },
+ {
+  "id": "D05_insurance_credit_gap",
+  "description": "Balance agrees but the bill credits $44 more insurance than was paid",
+  "expected_amount": 0,
+  "amount_any": false,
+  "expected_reason": "title:insurance",
+  "files": {
+   "bill": "D05_insurance_credit_gap_bill.pdf",
+   "eob": "D05_insurance_credit_gap_eob.pdf"
+  },
+  "sha256": {
+   "bill": "5cf329883438dea58267b8bfe618f0ecafba8c1aca81afb79371deab2748af6e",
+   "eob": "71a3c3671536407c676db13279145afba499dcb155c94aff28a87a7702f4ee5e"
+  }
+ },
+ {
+  "id": "D06_underbilled",
+  "description": "Bill asks $50 when $64 remains: no excess, but the shortfall must be said",
+  "expected_amount": 0,
+  "amount_any": false,
+  "expected_reason": "title:$14.00",
+  "files": {
+   "bill": "D06_underbilled_bill.pdf",
+   "eob": "D06_underbilled_eob.pdf"
+  },
+  "sha256": {
+   "bill": "df244443c735b86cf9ead8f908d6e97c96a22f70aaff074da19f5bcae4a354d2",
+   "eob": "8ea504016b52906509ad36f213b880c370821727a878f83fe7227fed1eec99f8"
+  }
+ },
+ {
+  "id": "D07_duplicate_row",
+  "description": "Same service row twice on the bill, once on the statement",
+  "expected_amount": null,
+  "amount_any": false,
+  "expected_reason": "twice",
+  "files": {
+   "bill": "D07_duplicate_row_bill.pdf",
+   "eob": "D07_duplicate_row_eob.pdf"
+  },
+  "sha256": {
+   "bill": "18d75ae12e5e8c26292dedd6eb129dc3e193eff0e097a68ebf0eace5a113d7bd",
+   "eob": "9c906a0bca2dd22a66a802b61a46e8229697f8e755a4760db50d682c9f4a3304"
+  }
+ },
+ {
+  "id": "D08_clean_match",
+  "description": "Everything agrees: no findings beyond the match",
+  "expected_amount": 0,
+  "amount_any": false,
+  "expected_reason": "title:balances match",
+  "files": {
+   "bill": "D08_clean_match_bill.pdf",
+   "eob": "D08_clean_match_eob.pdf"
+  },
+  "sha256": {
+   "bill": "86fc4fddf6101a8c24ec1f87f575779f96811f60d6e88c2f87524eda09184fd4",
+   "eob": "5ab5c9cbb85183642ac54105271507655eb2f1f99bd5d00c7b8150d8d1fa3c3c"
+  }
+ }
+]

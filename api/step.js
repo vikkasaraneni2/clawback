@@ -1,6 +1,7 @@
 // Vercel serverless port of agent-server/dist/server/index.js.
 // The browser calls this same-origin at /api/step. Set OPENAI_API_KEY in Vercel.
 // A Parley key (sk-parley-...) routes to MIT's Parley gateway automatically.
+import { client, limiter, sameOrigin, TOKEN_TTL_MS, verify } from './_auth.js';
 const questions = ['same_claim','final_eob','network','amounts_reviewed','patient_paid','typed_confirmed'];
 const descriptions = {
  inspect_documents:'Read the visible pages of the bill and insurer statement.',
@@ -18,11 +19,16 @@ function allow(id,minute){
  return ++c.count<=20;
 }
 
+// A review makes about six step calls; a token allows 40 over its life. 3000 calls per day per instance.
+const perToken = limiter(40, TOKEN_TTL_MS), daily = limiter(3000, 24 * 60 * 60 * 1000);
+
 export async function POST(request){
  const headers={'Cache-Control':'no-store'};
- const origin=request.headers.get('Origin');
- if(origin && origin!==new URL(request.url).origin) return new Response(null,{status:403,headers});
+ // The Origin header is required (a missing one was accepted before), and so is a token from /api/session.
+ if(!sameOrigin(request)) return new Response(null,{status:403,headers});
  if(!process.env.OPENAI_API_KEY) return Response.json({error:'Model unavailable'},{status:503,headers});
+ const session=await verify(request);
+ if(!session) return new Response(null,{status:403,headers});
  const raw=await request.text();
  if(raw.length>512)return new Response(null,{status:400,headers});
  let state;
@@ -32,8 +38,7 @@ export async function POST(request){
  const choices=state.phase==='checked'&&state.questions.length?['select_question','prepare_request']:phases[state.phase];
  const minute=Math.floor(Date.now()/60000);
  if(minute!==budget.minute){budget.minute=minute;budget.count=0}
- const who=(request.headers.get('X-Forwarded-For')||'anon').split(',')[0].trim();
- if(!allow(who,minute)||++budget.count>300)return new Response(null,{status:429,headers});
+ if(!allow(client(request),minute)||++budget.count>300||!perToken(session)||!daily('all'))return new Response(null,{status:429,headers});
  const tools=choices.map(name=>({type:'function',function:{name,description:descriptions[name],strict:true,parameters:{type:'object',properties:name==='select_question'?{key:{type:'string',enum:state.questions}}:{},required:name==='select_question'?['key']:[],additionalProperties:false}}}));
  try{
   const key=process.env.OPENAI_API_KEY;

@@ -22,3 +22,15 @@ Evidence key: F = 18 handoff fixtures run through the same engine as the browser
 
 ## Handoff items not done
 Photography, atomic multi-field edits (only the payment is editable), editing a reading other than the payment, fresh held-out cases, per-case cold/warm timing, the Eleven report correction, page count on the upload cards.
+
+## v10 merge (4 Dec 2026): ledger comparison + endpoint tokens, on top of the summary-box release
+
+| ID | Finding | Status | What changed | Evidence | Still open |
+|---|---|---|---|---|---|
+| RT05 | Insurance-payment gap hidden at $0; underbilling shown as $0 | Fixed | `ledger.py` compares charges, insurance paid and discount; named in the headline with the amount; underbilling stated | run_D D05, D06; engine_tests | — |
+| RT07 | `/api/step` accepted calls with no Origin; `/api/read` accepted a forged Origin | Fixed (limits per instance) | Both require a signed 10-minute token from `/api/session` (POST, same origin), tied to the caller's address, with a per-token budget, per-address issuing limit and a daily cap | `node heldout-eval/endpoint_test.mjs` (18 checks) | Limits are in memory per function instance; a shared store (Vercel KV / Upstash) is needed for exact limits. Set `CLAWBACK_SESSION_SECRET` in Vercel (falls back to the API key) |
+| RT08 | Duplicate row shown as "units 2 vs 1" | Fixed | Named as billed twice | run_D D07; H06 runs A–C | — |
+| RT13 | "Plan Discount" table column read as allowed | Fixed | Discount column converted to allowed (parser and agent reader) | run_D D03; engine_tests | — |
+| RT14 | Confirmation question did not say what to check | Fixed | Lists the specific readings | engine_tests | — |
+
+Regression on this build: challenges 16/16, held-out 6/10 as first written and 10/10 standard labels, fixtures 18/18, red-team 9/9, summary-box regression identical to the previous release (26 cases), engine_tests 21/21, 0 wrong amounts, 0 amount or status changes. Not run on this build: the headless-browser pass and the live model path.
