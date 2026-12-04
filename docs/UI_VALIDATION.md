@@ -51,3 +51,18 @@ Base: `2d378dac38c192ab3d1a32d287d4b33d4a0a3b27`.
 The change removes forced-action model round trips and overlaps OCR with model extraction; it does not substitute a saved answer for a fresh example. Live timing depends on the browser, network and provider. A 3–6x speedup has not been established by these local checks.
 
 The concurrent summary-box reader merge (`f073b1a`) was preserved, including its engine archive, typed-number checks and guided correction UI. The discrepancy example was also checked against that engine. The matching-balances example passed its expected-outcome check.
+
+## Presentation example and visual refinement
+
+Base: `adf56d80e6f2a73db00f9580bc4797858675ef3a`. Its signed API-session flow and latest comparison engine are preserved.
+
+- The “Find a discrepancy” quick example completed in **1.3 seconds** in the browser preview and passed its expected-outcome check: $248 difference, $312 bill, $64 remaining share. This mode uses pre-read synthetic pages and a fresh calculation; this timing is not a model-extraction benchmark.
+- Changing the recorded payment from $20 to $30 produced a $258 difference and $54 remaining share. The activity log rounded the calculation to 0.0 seconds.
+- Browser Back returned to the enabled homepage. Forward restored the corrected $258 result, original bill evidence and quick-example label.
+- The prepared inputs were also checked directly against the current engine: discrepancy = 24,800 cents, matching balances = 0, wrong patient = blocked with no amount. The $30 correction produced 25,800 cents and a 5,400-cent remaining share.
+- The dark, edge-to-edge photographic entrance was inspected at desktop, 390 px and 768 px frame widths. The result layout was inspected at desktop and 1280 × 720 in presentation mode. Source magnification, selection of the EOB share, and the billing message were checked visually.
+- Example controls start disabled until their handlers are attached, preventing an early click from being lost during startup.
+
+These are focused regression checks of the presentation flow. Pending upload, provider-backed and physical-device checks above remain pending.
+
+- Browser checks of the quick matching-balances and wrong-document examples also passed. After the runtime was warm, each completed in under 0.1 seconds (the activity log rounded to 0.0 seconds). The matching case showed $0 and matching $174.20 balances; the wrong-document case named both patients and withheld an amount. Both result layouts were visually inspected.

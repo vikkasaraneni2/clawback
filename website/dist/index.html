@@ -29,7 +29,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css?v=coastal-reveal-3" />
+    <link rel="stylesheet" href="style.css?v=coastal-result-4" />
     <script src="entrance.js?v=coastal-reveal-3"></script>
   </head>
   <body>
@@ -105,8 +105,11 @@
               ask next.
             </p>
             <div class="heroactions">
-              <button id="hero-review" class="primary">Review my bill</button
-              ><button id="example" class="secondary">Try an example</button>
+              <button id="hero-review" class="primary" disabled>
+                Review my bill</button
+              ><button id="example" class="secondary" disabled>
+                Try an example
+              </button>
             </div>
             <a class="quiet-link" href="?view=sample"
               >Explore a completed review</a
@@ -137,7 +140,7 @@
                 <dd>$64.00</dd>
               </div>
             </dl>
-            <button id="see-evidence" class="text-action">
+            <button id="see-evidence" class="text-action" disabled>
               See how it adds up
             </button>
             <div id="sample-chart" hidden></div>
@@ -231,8 +234,9 @@
             </p>
             <a href="?view=tests" class="text-link">Explore our test results</a>
             <p class="examples-note">
-              Synthetic documents. Each example runs the reader and comparison,
-              then checks the expected outcome.
+              Preloaded synthetic documents. Each example runs the comparison
+              again and checks the expected outcome. A full PDF review is also
+              available.
             </p>
           </div>
           <div class="tries"></div>
@@ -377,6 +381,6 @@
         it is used. Nothing is sent to your provider on your behalf.
       </p>
     </dialog>
-    <script src="app.js?v=coastal-flow-3" type="module"></script>
+    <script src="app.js?v=coastal-result-5" type="module"></script>
   </body>
 </html>

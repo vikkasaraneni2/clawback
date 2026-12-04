@@ -16,12 +16,12 @@ Production site: https://clawback-bill-review.vercel.app/
 
 ## Preview and review
 
-Serve `website/dist` with a static server. In the managed development environment, use `sites-preview start <absolute-checkout>/website`. Without the Vercel API routes, the examples use the existing built-in fallback. A static preview does not validate the live model service.
+Serve `website/dist` with a static server. In the managed development environment, use `sites-preview start <absolute-checkout>/website`. Without the Vercel API routes, full PDF reviews use the existing built-in fallback. A static preview does not validate the live model service.
 
-The homepage offers three real example runs and a clearly labelled saved review. The saved review includes source PDF pages but is not a fresh evaluation. Presentation view keeps the amount, calculation, source and next step together. Press Escape to return to the normal review.
+The homepage offers three fast, interactive examples labelled “Preloaded sample · live calculation.” Original sample PDFs are hash-verified, their visible text is read in advance, and the reconciliation engine calculates the result on each run. “Run full PDF review” repeats OCR and the full reading workflow. A separate saved review includes source PDF pages and is explicitly labelled as saved. Presentation view keeps the amount, calculation, source and next step together. Press Escape to return to the normal review.
 
 PDF files remain in the browser tab, while page text is sent to the configured AI service for reading. The app checks returned amounts against the page and computes balances with deterministic code. It sends no message to a provider. A difference is a question to investigate, not a claim of recovered money.
 
-Browser Back returns to the homepage; Forward restores a completed review in the same tab. Leaving an unfinished review cancels its pending work. Fixed workflow steps run directly, while document reading overlaps across the two PDFs. Corrections reuse the existing readings. The original PDFs are still scanned and the reconciliation engine still checks every amount; fresh examples are not replaced with saved answers. See the validation document for observed timings and remaining checks.
+Browser Back returns to the homepage; Forward restores a completed review in the same tab. Leaving an unfinished review cancels its pending work. Fixed workflow steps run directly, while document reading overlaps across the two PDFs. Corrections reuse the existing readings. Uploaded documents and full PDF reviews are scanned normally. Quick examples use prepared OCR inputs, never stored result amounts; the same reconciliation engine checks and recalculates every comparison. See the validation document for observed timings and remaining checks.
 
 [Previous release notes](docs/PREVIOUS_RELEASE_README.md) retain the earlier deployment and validation history; some historical URLs refer to the earlier hosting environment.

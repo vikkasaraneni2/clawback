@@ -48,7 +48,9 @@ function apiToken() {
         setTimeout(() => (sessionToken = null), token ? 8 * 60 * 1000 : 0);
         return token;
       });
-  return sessionToken.then((token) => (token ? { "X-Clawback-Token": token } : {}));
+  return sessionToken.then((token) =>
+    token ? { "X-Clawback-Token": token } : {},
+  );
 }
 const files = [null, null];
 let engine,
@@ -56,6 +58,7 @@ let engine,
   answers = {},
   sample = false,
   recorded = false,
+  preparedSample = false,
   busy = false,
   demo = "difference",
   runId = 0,
@@ -114,7 +117,10 @@ async function fetchForRun(url, options, timeout, signal) {
   const timer = setTimeout(abort, timeout);
   try {
     // Model routes need the short-lived token from /api/session (added by the final merged build).
-    const headers = { ...(options.headers || {}), ...(url.startsWith("/api/") ? await apiToken() : {}) };
+    const headers = {
+      ...(options.headers || {}),
+      ...(url.startsWith("/api/") ? await apiToken() : {}),
+    };
     const response = await fetch(url, {
       ...options,
       headers,
@@ -252,11 +258,13 @@ function calculate(payload, signal) {
     const abort = () => {
       clean();
       worker.terminate();
+      if (engine === worker) engine = null;
       reject(new DOMException("Review cancelled", "AbortError"));
     };
     const timer = setTimeout(() => {
       clean();
       worker.terminate();
+      if (engine === worker) engine = null;
       reject(
         Error(
           "The comparison took longer than 90 seconds. Refresh and try again.",
@@ -269,6 +277,8 @@ function calculate(payload, signal) {
     };
     worker.onerror = () => {
       clean();
+      worker.terminate();
+      if (engine === worker) engine = null;
       reject(
         Error("The document reader could not start. Refresh and try again."),
       );
@@ -280,7 +290,12 @@ function calculate(payload, signal) {
 }
 const tracker = $("tracker"),
   events = $("events");
-async function runReview(isSample, updating = false, set = "difference") {
+async function runReview(
+  isSample,
+  updating = false,
+  set = "difference",
+  quick = false,
+) {
   if (busy) return;
   enterReviewRoute();
   const started = performance.now();
@@ -290,9 +305,10 @@ async function runReview(isSample, updating = false, set = "difference") {
   lock(true);
   sample = isSample;
   recorded = false;
+  if (!updating) preparedSample = isSample && quick;
   demo = isSample ? set : null;
   const my = ++runId;
-  lastRun = { isSample, set };
+  lastRun = { isSample, set, quick: preparedSample };
   const setStage = (n) => {
     for (const li of document.querySelectorAll("#stages li")) {
       const k = Number(li.dataset.s);
@@ -331,8 +347,7 @@ async function runReview(isSample, updating = false, set = "difference") {
       lastChange = null;
       log("Starting document review");
       answers = {};
-      engine?.terminate();
-      engine = new Worker("engine.js");
+      if (!engine) engine = new Worker("engine.js");
       if (isSample)
         sourceFiles = await Promise.all(
           ["bill", "eob"].map(async (kind) => {
@@ -400,6 +415,42 @@ async function runReview(isSample, updating = false, set = "difference") {
         }
       }
       if (action.name === "inspect_documents") {
+        if (preparedSample) {
+          try {
+            const response = await fetch("sample/preloaded.json", {
+              signal: controller.signal,
+            });
+            if (!response.ok) throw Error("Sample readings unavailable");
+            const pack = (await response.json()).cases[set];
+            if (!pack || pack.inputs.length !== 2 || pack.sources.length !== 2)
+              throw Error("Sample readings unavailable");
+            const hashes = await Promise.all(
+              sourceFiles.map(async (file) => {
+                const digest = await crypto.subtle.digest(
+                  "SHA-256",
+                  await file.arrayBuffer(),
+                );
+                return [...new Uint8Array(digest)]
+                  .map((x) => x.toString(16).padStart(2, "0"))
+                  .join("");
+              }),
+            );
+            if (hashes.some((hash, i) => hash !== pack.hashes[i]))
+              throw Error("The sample PDF changed");
+            if (my !== runId) return;
+            inputs = pack.inputs;
+            views = pack.sources;
+            log("Loaded pre-read sample pages · verified both original PDFs");
+            phase = "read";
+            continue;
+          } catch {
+            if (my !== runId) return;
+            preparedSample = false;
+            log(
+              "Sample readings unavailable or changed · running the full PDF review",
+            );
+          }
+        }
         const row = log("Reading document pages…");
         const { read } = await import("./read.js?v=streaming-1");
         setStage(1);
@@ -526,7 +577,10 @@ async function runReview(isSample, updating = false, set = "difference") {
               ? e.message
               : "Try clearer, unlocked PDFs."),
     );
-    if (!updating) engine?.terminate();
+    if (!updating) {
+      engine?.terminate();
+      engine = null;
+    }
   } finally {
     if (my === runId) {
       lock(false);
@@ -551,9 +605,12 @@ $("cancel").onclick = () => {
   status("");
 };
 $("retry").onclick = () => {
-  if (lastRun) runReview(lastRun.isSample, false, lastRun.set);
+  if (lastRun) runReview(lastRun.isSample, false, lastRun.set, lastRun.quick);
 };
-$("example").onclick = () => runReview(true);
+$("example").onclick = () => runReview(true, false, "difference", true);
+$("example").disabled = false;
+$("hero-review").disabled = false;
+$("see-evidence").disabled = false;
 const TRIES = [
   {
     set: "difference",
@@ -593,7 +650,9 @@ for (const t of TRIES) {
     t.set === "difference" ? "$248.00" : t.set === "match" ? "$0.00" : "Pause",
     card,
   ).className = "try-outcome";
-  const run = button("Run example", card, () => runReview(true, false, t.set));
+  const run = button("Run example", card, () =>
+    runReview(true, false, t.set, true),
+  );
   run.setAttribute("aria-label", "Run example: " + t.title);
 }
 function balanceChart(parent, amounts) {
@@ -683,7 +742,7 @@ function nextStep(root, report) {
     make("h2", "Ask your provider’s billing office", panel);
     make(
       "p",
-      "Check the figures, then add your name and account number to the draft. Send it through the patient portal listed on your bill, or call the billing number and use it as a script.",
+      "Review this draft, add your details, and send it through the patient portal on your bill. You can also use it as a phone script.",
       panel,
     );
   }
@@ -797,13 +856,13 @@ function working(root, r, side) {
     };
   const card = make("section", undefined, root);
   card.className = "working";
-  make("h2", "Follow the calculation", card);
-  const line = make("p", undefined, card);
+  make("h2", "How the numbers connect", card);
+  const line = make("div", undefined, card);
   line.className = "formula";
   side.hidden = false;
   const editPaid = () => {
     if (recorded) {
-      runReview(true);
+      runReview(true, false, "difference", true);
       return;
     }
     side.replaceChildren();
@@ -876,7 +935,11 @@ function working(root, r, side) {
       make("span", money(value), line).className = "plainchip";
       return;
     }
-    const b = make("button", money(value), line);
+    const control = make("span", undefined, line);
+    control.className = "amount-control";
+    make("span", role === "eob" ? "Patient share" : label, control).className =
+      "amount-label";
+    const b = make("button", money(value), control);
     b.className = "chip";
     b.setAttribute(
       "aria-label",
@@ -919,7 +982,11 @@ function working(root, r, side) {
         side,
       );
       make("div", label + ": “" + e.text + "”", side).className = "cap";
-      const pg = make("div", undefined, side);
+      sourceFocus(side, e.src, e.bbox, e.text);
+      const full = make("details", undefined, side);
+      full.className = "source-document";
+      make("summary", "See the full original page", full);
+      const pg = make("div", undefined, full);
       pg.className = "pg";
       const img = make("img", undefined, pg);
       img.src = e.src;
@@ -938,7 +1005,7 @@ function working(root, r, side) {
       hl.style.height = (y1 - y0 + 2 * p) * 100 + "%";
       make(
         "p",
-        "The highlighted line is the source for this amount. Select another figure in the calculation to compare.",
+        "Select another figure to see where it appears on the original document.",
         side,
       ).className = "source-caption";
       if (role === "paid" && !recorded)
@@ -994,6 +1061,55 @@ function working(root, r, side) {
   }
 }
 
+// Magnify the exact source pixels; no text is regenerated or inferred for this view.
+function sourceFocus(parent, src, bbox, text) {
+  if (!Array.isArray(bbox) || bbox.length !== 4 || !bbox.every(Number.isFinite))
+    return;
+  const [x0, y0, x1, y1] = bbox;
+  if (x1 <= x0 || y1 <= y0 || x0 < 0 || y0 < 0 || x1 > 1 || y1 > 1) return;
+  const width = Math.min(1, Math.max(0.44, x1 - x0 + 0.07));
+  const height = Math.min(1, Math.max(0.09, y1 - y0 + 0.06));
+  const left = Math.max(0, Math.min(1 - width, (x0 + x1 - width) / 2));
+  const top = Math.max(0, Math.min(1 - height, (y0 + y1 - height) / 2));
+  const frame = make("div", undefined, parent);
+  frame.className = "source-focus";
+  const img = make("img", undefined, frame);
+  img.alt = "Magnified original line: " + text;
+  img.onload = () => {
+    frame.style.aspectRatio = String(
+      (img.naturalWidth * width) / (img.naturalHeight * height),
+    );
+    img.style.width = 100 / width + "%";
+    img.style.left = (-left / width) * 100 + "%";
+    img.style.top = (-top / height) * 100 + "%";
+    frame.classList.add("loaded");
+  };
+  img.onerror = () => {
+    frame.replaceChildren();
+    frame.classList.add("unavailable");
+    make(
+      "p",
+      "The page image could not load. Open the original PDF to check this line.",
+      frame,
+    );
+  };
+  img.src = src;
+  const marker = make("span", undefined, frame);
+  marker.className = "focus-marker";
+  marker.setAttribute("aria-hidden", "true");
+  const pad = 0.006;
+  marker.style.left = ((Math.max(left, x0 - pad) - left) / width) * 100 + "%";
+  marker.style.top = ((Math.max(top, y0 - pad) - top) / height) * 100 + "%";
+  marker.style.width =
+    ((Math.min(left + width, x1 + pad) - Math.max(left, x0 - pad)) / width) *
+      100 +
+    "%";
+  marker.style.height =
+    ((Math.min(top + height, y1 + pad) - Math.max(top, y0 - pad)) / height) *
+      100 +
+    "%";
+}
+
 function show(r) {
   if (
     !recorded &&
@@ -1006,6 +1122,7 @@ function show(r) {
       answers: structuredClone(answers),
       sample,
       demo,
+      preparedSample,
       engine,
     };
   }
@@ -1021,7 +1138,13 @@ function show(r) {
   const titles = make("div", undefined, heading);
   make(
     "div",
-    sample ? "Sample review · synthetic documents" : "Your document review",
+    recorded
+      ? "Saved sample · synthetic documents"
+      : preparedSample
+        ? "Preloaded sample · live calculation"
+        : sample
+          ? "Sample review · synthetic documents"
+          : "Your document review",
     titles,
   ).className = "tag";
   make(
@@ -1029,7 +1152,9 @@ function show(r) {
     // With no excess, the engine's title leads when the bill's entries differ from the statement or the bill asks for less than is owed.
     r.amount === null ||
       (r.amount === 0 &&
-        r.findings.some((f) => f.kind.startsWith("ledger_") || f.kind === "underbilled"))
+        r.findings.some(
+          (f) => f.kind.startsWith("ledger_") || f.kind === "underbilled",
+        ))
       ? r.title
       : r.amount === 0
         ? r.reconciliation.bill_balance === r.reconciliation.remaining
@@ -1044,11 +1169,23 @@ function show(r) {
   if (recorded) {
     const note = make(
       "div",
-      "You’re viewing a saved example, with the original sample PDFs. It is not a fresh test run.",
+      "Completed sample with the original PDFs. This is a saved review.",
       root,
     );
     note.className = "saved-banner";
-    button("Run the example", note, () => runReview(true)).className = "plain";
+    button("Run a fresh review", note, () => runReview(true)).className =
+      "plain";
+  }
+  if (preparedSample) {
+    const note = make(
+      "div",
+      "Sample pages read in advance. This comparison is calculated now.",
+      root,
+    );
+    note.className = "saved-banner";
+    button("Run full PDF review", note, () =>
+      runReview(true, false, demo, false),
+    ).className = "plain";
   }
   make("p", r.summary, root).className = "review-summary";
   const t = TRIES.find((x) => x.set === demo);
@@ -1073,6 +1210,9 @@ function show(r) {
   side.className = "evid";
   side.setAttribute("aria-label", "Source evidence");
   side.hidden = true;
+  const source = make("div", undefined, side);
+  source.className = "source-pane";
+  source.hidden = true;
   if (lastChange && r.reconciliation) {
     const x = r.reconciliation;
     make(
@@ -1090,8 +1230,9 @@ function show(r) {
     ).className = "changed";
     lastChange = null;
   }
-  working(root, r, side);
-  nextStep(root, r);
+  working(root, r, source);
+  side.hidden = source.hidden;
+  nextStep(side.hidden ? root : side, r);
 
   if (r.reconciliation) {
     const card = make("div", undefined, root);
@@ -1460,6 +1601,9 @@ function readingsPanel(root, r) {
 // A recorded review is labelled and can show source pages, but cannot mutate an uninitialised engine.
 async function openRecordedExample() {
   const my = ++runId;
+  preparedSample = false;
+  answers = {};
+  lastChange = null;
   recorded = true;
   tracker.hidden = true;
   $("start").hidden = true;
@@ -1470,47 +1614,12 @@ async function openRecordedExample() {
     if (!response.ok) throw Error();
     const report = await response.json();
     if (my !== runId) return;
-    let sourceViews = [];
-    try {
-      const pdfjs = await import("./pdf/pdf.mjs");
-      pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-        "./pdf/pdf.worker.mjs",
-        import.meta.url,
-      ).href;
-      sourceViews = await Promise.all(
-        ["bill", "eob"].map(async (kind) => {
-          const task = pdfjs.getDocument({
-            url: "sample/difference_" + kind + ".pdf",
-            isEvalSupported: false,
-            useSystemFonts: true,
-          });
-          const pdf = await task.promise;
-          try {
-            const pages = [];
-            for (let n = 1; n <= pdf.numPages; n++) {
-              const page = await pdf.getPage(n),
-                viewport = page.getViewport({ scale: 1.7 }),
-                canvas = document.createElement("canvas");
-              canvas.width = Math.ceil(viewport.width);
-              canvas.height = Math.ceil(viewport.height);
-              await page.render({
-                canvasContext: canvas.getContext("2d"),
-                viewport,
-              }).promise;
-              pages.push(canvas.toDataURL("image/jpeg", 0.8));
-              canvas.width = canvas.height = 0;
-            }
-            return pages;
-          } finally {
-            pdf.destroy();
-          }
-        }),
-      );
-    } catch {
-      sourceViews = [];
-    }
-    if (my !== runId) return;
-    views = sourceViews;
+    // These images are rendered from the unmodified synthetic PDFs at release time.
+    // The saved preview does not load OCR, a model or the PDF rendering runtime.
+    views = [
+      ["assets/sample-pages/difference-bill.webp"],
+      ["assets/sample-pages/difference-eob.webp"],
+    ];
     sample = true;
     recorded = true;
     demo = "difference";
@@ -1681,7 +1790,8 @@ function restoreRoute() {
       completedReview &&
       history.state?.clawbackReview === completedReview.route
     ) {
-      ({ views, answers, sample, demo, engine } = completedReview);
+      ({ views, answers, sample, demo, preparedSample, engine } =
+        completedReview);
       recorded = false;
       show(completedReview.report);
     } else {
@@ -1733,3 +1843,21 @@ document.addEventListener("keydown", (e) => {
     $("result").focus();
   }
 });
+
+function warmComparison() {
+  if (
+    !engine &&
+    !busy &&
+    !new URLSearchParams(location.search).has("view") &&
+    !navigator.connection?.saveData
+  ) {
+    engine = new Worker("engine.js");
+    const warming = engine;
+    warming.onerror = () => {
+      warming.terminate();
+      if (engine === warming) engine = null;
+    };
+  }
+}
+if (document.readyState === "complete") warmComparison();
+else window.addEventListener("load", warmComparison, { once: true });

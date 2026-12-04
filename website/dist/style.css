@@ -23,7 +23,7 @@
   font-display: swap;
 }
 :root {
-  --paper: #f8f7f4;
+  --paper: #ffffff;
   --white: #ffffff;
   --ink: #1c302a;
   --green: #173c33;
@@ -2427,6 +2427,236 @@ html[data-entrance="active"] .scene-card {
     transition: none !important;
   }
 }
+/* Coastal opening: deep photographic contrast, clear paper surfaces. */
+body:has(#start:not([hidden])):not(.reviewing) .site-header {
+  background: #102c26;
+  color: #fcfbf5;
+}
+body:has(#start:not([hidden])):not(.reviewing) .site-header .plain,
+body:has(#start:not([hidden])):not(.reviewing) .header-cta {
+  color: #fcfbf5;
+  border-color: #8fa399;
+}
+.hero {
+  margin: 0;
+  max-width: none;
+  border-radius: 0;
+  min-height: max(650px, calc(100svh - 98px));
+  background: #102c26;
+  color: #fffef9;
+}
+.hero-wash {
+  background: linear-gradient(
+    90deg,
+    rgba(8, 28, 24, 0.9) 0%,
+    rgba(8, 28, 24, 0.78) 35%,
+    rgba(8, 28, 24, 0.35) 62%,
+    rgba(8, 28, 24, 0.1) 100%
+  );
+}
+.hero h1 em {
+  color: #e8e1cc;
+}
+.hero .intro,
+.hero .quiet-link,
+.hero .eyebrow {
+  color: #f2f4ec;
+}
+.heroactions button:first-child {
+  background: #fffef8 !important;
+  color: #15352c !important;
+  border-color: #fffef8 !important;
+}
+.heroactions button:first-child:hover {
+  background: #e8e1cc !important;
+  color: #15352c;
+}
+.heroactions .secondary {
+  background: transparent !important;
+  border-color: #cfdbd1 !important;
+  color: #fffef8 !important;
+}
+.heroactions .secondary:hover {
+  background: #fffef8 !important;
+  color: #15352c !important;
+}
+.hero .scene-card {
+  color: var(--ink);
+  background: #fffef9;
+  box-shadow: 0 24px 60px #061f2430;
+}
+.hero-bottom {
+  color: #f0f3eb;
+}
+@media (max-width: 800px) {
+  .hero {
+    min-height: 710px;
+  }
+  .hero-wash {
+    background: linear-gradient(
+      105deg,
+      #0b241fe8 0%,
+      #0b241fc7 45%,
+      #0b241f35 100%
+    );
+  }
+}
+@media (max-width: 520px) {
+  .hero {
+    min-height: 0;
+    padding-bottom: 65px;
+  }
+  .hero-wash {
+    background: linear-gradient(
+      160deg,
+      #0b241ff2 0%,
+      #0b241fbd 48%,
+      #0b241f38 100%
+    );
+  }
+}
+/* The result keeps the question, its source and its next action together. */
+.saved-banner {
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-bottom: 15px;
+  color: var(--muted);
+}
+.review-chart {
+  padding: 22px 27px;
+}
+.review-chart .big-number {
+  font-size: 86px;
+  margin: 6px 0 15px;
+}
+.review-chart .bar-label {
+  margin-top: 10px;
+}
+.working {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 22px 0;
+  margin: 0 0 18px;
+}
+.formula {
+  align-items: end;
+  gap: 8px;
+  line-height: 2.5;
+}
+.amount-control {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.amount-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.evid {
+  background: #fff;
+  padding: 25px;
+}
+.evid .cap {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 12px;
+  margin-bottom: 18px;
+}
+.source-focus {
+  position: relative;
+  aspect-ratio: 4;
+  overflow: hidden;
+  background: #fafaf6;
+  border: 1px solid #dcdcd5;
+  border-radius: 4px;
+}
+.source-focus img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  opacity: 0;
+}
+.source-focus.loaded img {
+  opacity: 1;
+}
+.focus-marker {
+  position: absolute;
+  background: #d4bd8d30;
+  border: 1px solid #a48c5e;
+  opacity: 0;
+}
+.source-focus.loaded .focus-marker {
+  opacity: 1;
+}
+.source-focus.unavailable {
+  aspect-ratio: auto;
+  padding: 15px;
+  font-size: 12px;
+}
+.source-document {
+  margin: 12px 0 0;
+  padding: 10px 0;
+}
+.source-document summary {
+  font-size: 12px;
+}
+.source-document .pg {
+  margin-top: 15px;
+}
+.source-pane .source-caption {
+  margin: 8px 0 0;
+}
+.evid > .next-step {
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 22px 0 0;
+  margin: 22px 0 0;
+  border-radius: 0;
+  background: none;
+}
+.evid .next-step h2 {
+  font-size: 29px;
+}
+.next-step details {
+  border: 0;
+  padding: 0;
+}
+.next-step details > summary {
+  background: var(--green);
+  color: #fff;
+  padding: 12px 16px;
+  min-height: 46px;
+  border-radius: 6px;
+}
+.next-step details > summary:after {
+  color: #fff;
+}
+@media (max-width: 1100px) {
+  .amount-label {
+    font-size: 9px;
+  }
+  .formula {
+    gap: 4px;
+  }
+}
+@media (max-width: 520px) {
+  .evid {
+    padding: 20px;
+  }
+  .working {
+    padding: 20px 0;
+  }
+  .review-chart .big-number {
+    font-size: 80px;
+  }
+}
+
 @media print {
   body {
     background: white;

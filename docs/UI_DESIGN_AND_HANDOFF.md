@@ -70,3 +70,15 @@ A fresh review creates a `?view=review` history entry. Back restores the homepag
 Fixed workflow prerequisites now execute directly. The model still reads both documents and can choose between unresolved clarification steps, but it is no longer called to select an action when only one action is permitted. The first document starts model extraction while OCR processes the second. A correction reuses the already-read documents and the existing calculation worker. The activity log records elapsed time; do not describe a recorded preview or a fallback run as a live-model benchmark.
 
 The main result uses deep forest green with ivory type; evidence sits on a neutral surface. Print overrides restore dark text and bars on white paper. The colour system supports reading hierarchy rather than implying certainty or recovered money.
+
+## Fast examples and presentation composition
+
+The homepage now uses a full-width Big Sur photograph, deep ink-green shading and white type; the surrounding canvas is white. The result places a large amount and labelled calculation alongside magnified original-page evidence and the next action. The evidence crop uses the original rendered PDF pixels, with a padded highlight; the full page remains available.
+
+“Try an example” and all three case cards load prepared OCR inputs, verify SHA-256 hashes against the bundled original PDFs, and run the current Python comparison engine. This avoids OCR and model latency in a brief presentation without displaying a stored answer. The result explicitly says “Preloaded sample · live calculation.” “Run full PDF review” runs the complete reading path. User uploads always follow that complete path. Missing or stale prepared inputs fall back to full reading.
+
+To regenerate the inputs after changing any sample PDF, run `python scripts/prepare_presentation_examples.py` with PyMuPDF and Tesseract available. Commit `website/dist/sample/preloaded.json` and all six original-page WebP renders in `website/dist/assets/sample-pages/`. The generator stores text, coordinates, confidence and hashes, not expected results. Test all three examples against the current engine after regeneration.
+
+The calculation worker warms after the homepage loads (unless data saving is enabled), without loading private documents or making model requests. Subsequent examples reset its document state. Cancelling or failing a worker discards it; retry starts a fresh worker. Cached completed reviews live only in tab memory. The saved-review route uses prerendered original sample pages and remains separately labelled.
+
+For the short stage walkthrough, open “Find a discrepancy,” enable Presentation view, select the $84 patient share to show the source, and correct the recorded payment to $30. The difference becomes $258 and the remaining share $54, with the user correction labelled. “Explore a completed review” remains a clearly identified saved fallback.
