@@ -18,7 +18,7 @@
   };
   root.dataset.entrance = "pending";
   // An image/font failure must never leave content waiting for an animation.
-  endTimer = setTimeout(finish, 2400);
+  endTimer = setTimeout(finish, 4100);
   document.addEventListener("pointerdown", finish, {
     once: true,
     capture: true,
@@ -43,7 +43,7 @@
       if (finished) return;
       root.dataset.entrance = "active";
       clearTimeout(endTimer);
-      endTimer = setTimeout(finish, 1800);
+      endTimer = setTimeout(finish, 3400);
     },
     { once: true },
   );

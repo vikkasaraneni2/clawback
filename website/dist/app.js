@@ -39,7 +39,70 @@ let engine,
   demo = "difference",
   runId = 0,
   lastRun = null,
+  lastChange = null,
+  runController = null,
+  reviewSequence = 0,
+  reviewRoute = 0,
+  completedReview = null;
+
+// Only the route goes into history. Documents and results remain in this tab's memory.
+function enterReviewRoute() {
+  if (
+    new URLSearchParams(location.search).get("view") !== "review" ||
+    !history.state?.clawbackReview
+  ) {
+    reviewRoute = ++reviewSequence;
+    history.pushState(
+      { clawbackReview: reviewRoute },
+      "",
+      location.pathname + "?view=review",
+    );
+  } else reviewRoute = history.state.clawbackReview;
+}
+
+function showHome() {
+  document.documentElement.removeAttribute("data-entrance");
+  document.body.classList.remove("present");
+  $("start").hidden = false;
+  $("result").hidden = true;
+  $("tracker").hidden = true;
+  lock(false);
+  status("");
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+function stopRun() {
+  runId++;
+  runController?.abort();
+  runController = null;
+  if (busy) {
+    engine?.terminate();
+    engine = null;
+    completedReview = null;
+  }
   lastChange = null;
+  lock(false);
+}
+
+// Each request has a deadline and is also cancelled when its review is left.
+async function fetchForRun(url, options, timeout, signal) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  if (signal.aborted) controller.abort();
+  else signal.addEventListener("abort", abort, { once: true });
+  const timer = setTimeout(abort, timeout);
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+    if (!response.ok) throw Error("Service unavailable");
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", abort);
+  }
+}
 const status = (text) => {
   $("status").textContent = text;
 };
@@ -155,34 +218,51 @@ function lock(value) {
 }
 // The engine worker loads Python on first use. A hard limit covers start-up and the comparison;
 // a stuck worker is shut down so the page never hangs.
-function calculate(payload) {
+function calculate(payload, signal) {
   return new Promise((resolve, reject) => {
+    const worker = engine;
+    const clean = () => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", abort);
+    };
+    const abort = () => {
+      clean();
+      worker.terminate();
+      reject(new DOMException("Review cancelled", "AbortError"));
+    };
     const timer = setTimeout(() => {
-      engine.terminate();
-      engine = new Worker("engine.js");
+      clean();
+      worker.terminate();
       reject(
         Error(
           "The comparison took longer than 90 seconds. Refresh and try again.",
         ),
       );
     }, 90000);
-    engine.onmessage = (e) => {
-      clearTimeout(timer);
+    worker.onmessage = (e) => {
+      clean();
       e.data.report ? resolve(e.data.report) : reject(Error(e.data.error));
     };
-    engine.onerror = () => {
-      clearTimeout(timer);
+    worker.onerror = () => {
+      clean();
       reject(
         Error("The document reader could not start. Refresh and try again."),
       );
     };
-    engine.postMessage(payload);
+    if (signal.aborted) return abort();
+    signal.addEventListener("abort", abort, { once: true });
+    worker.postMessage(payload);
   });
 }
 const tracker = $("tracker"),
   events = $("events");
 async function runReview(isSample, updating = false, set = "difference") {
   if (busy) return;
+  enterReviewRoute();
+  const started = performance.now();
+  runController?.abort();
+  const controller = new AbortController();
+  runController = controller;
   lock(true);
   sample = isSample;
   recorded = false;
@@ -223,6 +303,7 @@ async function runReview(isSample, updating = false, set = "difference") {
   }
   try {
     if (!updating) {
+      completedReview = null;
       lastChange = null;
       log("Starting document review");
       answers = {};
@@ -231,7 +312,10 @@ async function runReview(isSample, updating = false, set = "difference") {
       if (isSample)
         sourceFiles = await Promise.all(
           ["bill", "eob"].map(async (kind) => {
-            const response = await fetch("sample/" + set + "_" + kind + ".pdf");
+            const response = await fetch(
+              "sample/" + set + "_" + kind + ".pdf",
+              { signal: controller.signal },
+            );
             if (!response.ok) throw Error("Sample files unavailable.");
             return new File(
               [await response.blob()],
@@ -242,6 +326,7 @@ async function runReview(isSample, updating = false, set = "difference") {
         );
     } else log("Using previously read pages");
     for (let turn = 0; turn < 6; turn++) {
+      if (my !== runId) return;
       const keys = report?.questions.map((q) => q.key) || [];
       const required = {
         start: "inspect_documents",
@@ -252,21 +337,26 @@ async function runReview(isSample, updating = false, set = "difference") {
         prepared: "finish_review",
       }[phase];
       let action = { name: required, key: keys[0] };
-      if (!local) {
+      // Fixed prerequisites do not need a model round trip. Ask the agent only
+      // where the workflow offers a real choice: how to handle clarifications.
+      if (!local && phase === "checked" && keys.length) {
         try {
-          const response = await fetch("/api/step", {
-            method: "POST",
-            credentials: "omit",
-            referrerPolicy: "no-referrer",
-            signal: AbortSignal.timeout(13000),
-            body: JSON.stringify({
-              phase,
-              status: report?.status || "unknown",
-              questions: keys,
-            }),
-          });
-          if (!response.ok) throw Error();
-          const choice = await response.json();
+          const choice = await fetchForRun(
+            "/api/step",
+            {
+              method: "POST",
+              credentials: "omit",
+              referrerPolicy: "no-referrer",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                phase,
+                status: report?.status || "unknown",
+                questions: keys,
+              }),
+            },
+            13000,
+            controller.signal,
+          );
           if (my !== runId) return;
           const draftFirst =
             phase === "checked" &&
@@ -279,6 +369,7 @@ async function runReview(isSample, updating = false, set = "difference") {
             throw Error();
           action = choice;
         } catch {
+          if (my !== runId) return;
           local = true;
           $("mode").textContent = "Reviewing your documents";
           log("Using the built-in checks for the remaining steps");
@@ -286,39 +377,51 @@ async function runReview(isSample, updating = false, set = "difference") {
       }
       if (action.name === "inspect_documents") {
         const row = log("Reading document pages…");
-        const { read } = await import("./read.js");
+        const { read } = await import("./read.js?v=streaming-1");
         setStage(1);
-        const output = await read(sourceFiles, (text) => {
-          if (my === runId) row.textContent = text;
-        });
+        const pendingReads = [];
+        const output = await read(
+          sourceFiles,
+          (text) => {
+            if (my === runId) row.textContent = text;
+          },
+          {
+            signal: controller.signal,
+            onDocument(input) {
+              if (my !== runId) return;
+              // Read the first document while OCR processes the second one.
+              pendingReads.push(
+                (async () => {
+                  try {
+                    input.form = await fetchForRun(
+                      "/api/read",
+                      {
+                        method: "POST",
+                        credentials: "omit",
+                        referrerPolicy: "no-referrer",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          lines: input.lines
+                            .slice(0, 600)
+                            .map((l) => l.text.slice(0, 300)),
+                        }),
+                      },
+                      30000,
+                      controller.signal,
+                    );
+                    return true;
+                  } catch {
+                    return false;
+                  }
+                })(),
+              );
+            },
+          },
+        );
         if (my !== runId) return;
         inputs = output.inputs;
         views = output.sources;
-        // The agent reads each page into the review form while the next step is chosen. The engine checks every
-        // value against the page; if the agent is unavailable the engine uses its built-in rules.
-        agentReads = Promise.all(
-          inputs.map(async (input) => {
-            try {
-              const r = await fetch("/api/read", {
-                method: "POST",
-                credentials: "omit",
-                referrerPolicy: "no-referrer",
-                signal: AbortSignal.timeout(30000),
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  lines: input.lines
-                    .slice(0, 600)
-                    .map((l) => l.text.slice(0, 300)),
-                }),
-              });
-              if (!r.ok) return false;
-              input.form = await r.json();
-              return true;
-            } catch {
-              return false;
-            }
-          }),
-        );
+        agentReads = Promise.all(pendingReads);
         row.textContent =
           "Read " +
           views.reduce((n, p) => n + p.length, 0) +
@@ -326,6 +429,7 @@ async function runReview(isSample, updating = false, set = "difference") {
         phase = "read";
       } else if (action.name === "reconcile_documents") {
         if (agentReads) {
+          log("Reading the amounts and their source lines…");
           const read = await agentReads;
           agentReads = null;
           if (my !== runId) return;
@@ -339,7 +443,10 @@ async function runReview(isSample, updating = false, set = "difference") {
         }
         const row = log("Matching claims and checking balances…");
         setStage(2);
-        report = await calculate(inputs ? { inputs, answers } : { answers });
+        report = await calculate(
+          inputs ? { inputs, answers } : { answers },
+          controller.signal,
+        );
         if (my !== runId) return;
         setStage(3);
         draft = report.letter;
@@ -371,7 +478,11 @@ async function runReview(isSample, updating = false, set = "difference") {
         if (my !== runId) return;
         setStage(5);
         $("cancel").hidden = true;
-        log("Review complete");
+        log(
+          "Review complete · " +
+            ((performance.now() - started) / 1000).toFixed(1) +
+            " seconds",
+        );
         show(report);
         return;
       }
@@ -402,11 +513,7 @@ async function runReview(isSample, updating = false, set = "difference") {
 }
 $("review").onclick = () => runReview(false);
 $("cancel").onclick = () => {
-  runId++;
-  engine?.terminate();
-  engine = null;
-  lastChange = null;
-  lock(false);
+  stopRun();
   $("result").hidden = true;
   $("start").hidden = false;
   $("cancel").hidden = true;
@@ -864,6 +971,20 @@ function working(root, r, side) {
 }
 
 function show(r) {
+  if (
+    !recorded &&
+    new URLSearchParams(location.search).get("view") === "review"
+  ) {
+    completedReview = {
+      route: reviewRoute,
+      report: r,
+      views,
+      answers: structuredClone(answers),
+      sample,
+      demo,
+      engine,
+    };
+  }
   $("start").hidden = true;
   tracker.hidden = true;
   document.body.classList.remove("present");
@@ -1311,6 +1432,9 @@ function readingsPanel(root, r) {
 
 // A recorded review is labelled and can show source pages, but cannot mutate an uninitialised engine.
 async function openRecordedExample() {
+  const my = ++runId;
+  recorded = true;
+  tracker.hidden = true;
   $("start").hidden = true;
   $("result").hidden = false;
   make("h1", "Opening your example…", $("result"));
@@ -1318,13 +1442,15 @@ async function openRecordedExample() {
     const response = await fetch("example.json");
     if (!response.ok) throw Error();
     const report = await response.json();
+    if (my !== runId) return;
+    let sourceViews = [];
     try {
       const pdfjs = await import("./pdf/pdf.mjs");
       pdfjs.GlobalWorkerOptions.workerSrc = new URL(
         "./pdf/pdf.worker.mjs",
         import.meta.url,
       ).href;
-      views = await Promise.all(
+      sourceViews = await Promise.all(
         ["bill", "eob"].map(async (kind) => {
           const task = pdfjs.getDocument({
             url: "sample/difference_" + kind + ".pdf",
@@ -1354,13 +1480,16 @@ async function openRecordedExample() {
         }),
       );
     } catch {
-      views = [];
+      sourceViews = [];
     }
+    if (my !== runId) return;
+    views = sourceViews;
     sample = true;
     recorded = true;
     demo = "difference";
     show(report);
   } catch {
+    if (my !== runId) return;
     $("result").hidden = true;
     $("start").hidden = false;
     status(
@@ -1504,7 +1633,7 @@ function showTests() {
         "The four “first written” misses were safe: the app asked for details instead of giving a wrong amount. They came from field labels it did not yet recognise, which we then fixed.",
         "Because we fixed the app after seeing those failures, the standard-label score is optimistic.",
         "This evidence does not establish real-world accuracy. Blurry or rotated scans, currencies other than US dollars, and multiple claims need further validation. The app supports one bill and one insurance statement at a time.",
-        "The AI service picks the next workflow step and reads each document into a review form. Every number it reads is checked against the page, and every amount is calculated by deterministic code.",
+        "The AI service reads each document into a review form and helps choose unresolved clarifications. Fixed workflow steps run directly. Every number it reads is checked against the page, and every amount is calculated by deterministic code.",
       ])
         make("p", x, n);
       const a = make("p", "Run the live examples: ", n);
@@ -1516,6 +1645,56 @@ function showTests() {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 if (new URLSearchParams(location.search).get("view") === "tests") showTests();
+
+function restoreRoute() {
+  stopRun();
+  const view = new URLSearchParams(location.search).get("view");
+  if (view === "review") {
+    if (
+      completedReview &&
+      history.state?.clawbackReview === completedReview.route
+    ) {
+      ({ views, answers, sample, demo, engine } = completedReview);
+      recorded = false;
+      show(completedReview.report);
+    } else {
+      showHome();
+      if (lastRun) {
+        tracker.hidden = false;
+        $("mode").textContent = "Ready when you are";
+        $("cancel").hidden = true;
+        $("retry").hidden = false;
+        events.replaceChildren();
+        make(
+          "li",
+          "This review was stopped. Choose Try again to start a fresh run.",
+          events,
+        );
+        tracker.scrollIntoView({ block: "start" });
+      } else {
+        status(
+          "Reviews stay in the current tab. Add your documents or choose an example to begin again.",
+        );
+        $("intake").scrollIntoView();
+      }
+    }
+  } else if (view === "sample") openRecordedExample();
+  else if (view === "tests") showTests();
+  else {
+    showHome();
+    const id = location.hash.slice(1);
+    if (["intake", "try", "how"].includes(id)) $(id).scrollIntoView();
+  }
+}
+window.addEventListener("popstate", restoreRoute);
+window.addEventListener("pagehide", () => {
+  if (busy) stopRun();
+});
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) restoreRoute();
+});
+if (new URLSearchParams(location.search).get("view") === "review")
+  restoreRoute();
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && document.body.classList.contains("present")) {
     document.body.classList.remove("present");

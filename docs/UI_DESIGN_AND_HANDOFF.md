@@ -4,13 +4,13 @@
 
 The application is plain HTML, CSS and JavaScript. There is no build step. Vercel serves `website/dist` and the existing `api/read.js` and `api/step.js` functions. Start with `website/dist/index.html` for the service journey, `website/dist/style.css` for the visual system, and `website/dist/app.js` for interactions and result rendering.
 
-This change preserves the existing reader, Python reconciliation engine, runtime assets and server functions. No model, mathematical rule or evaluation dataset was changed. The interface does not send billing messages or claim to recover money.
+The Python reconciliation engine, runtime assets, server functions, model configuration and evaluation datasets are unchanged. The reader now supports cancellation and begins model extraction for each document as soon as its visible pages have been read; its OCR and source-verification rules are unchanged. The interface does not send billing messages or claim to recover money.
 
 ## The design
 
 The entrance should make an anxious task feel manageable. The Big Sur photograph establishes space and calm; a directional ivory overlay gives text a dependable background. The headline, “A little clarity. A lot of relief.”, is followed immediately by a concrete explanation and two choices: review documents or try an example. A separate welcome screen would delay that decision, so the reveal is brief, nonblocking, and disabled with reduced-motion preferences.
 
-Instrument Serif provides the editorial display voice. Manrope handles instructions, controls and financial explanations. Both are bundled locally; no external font service receives page requests. Deep green anchors actions, warm ivory provides the reading surface, and subdued supporting tones distinguish evidence without suggesting unsupported confidence. Corners, borders, spacing and focus rings follow one system. Monetary values use tabular figures where supported.
+Instrument Serif provides the editorial display voice. Manrope handles instructions, controls and financial explanations. Both are bundled locally; no external font service receives page requests. Deep green anchors actions, warm ivory provides the reading surface, and neutral supporting surfaces distinguish evidence without suggesting unsupported confidence. Corners, borders, spacing and focus rings follow one system. Monetary values use tabular figures where supported.
 
 Photography appears on the entrance, where it has an emotional purpose. The document workspace uses clear, quiet surfaces so the result, calculation and original page remain the focus. There are no invented testimonials, accuracy claims or affiliation badges.
 
@@ -41,6 +41,8 @@ Photography appears on the entrance, where it has an emotional purpose. The docu
 | `website/dist/index.html`                 | Homepage, intake, progress shell, privacy, metadata                                |
 | `website/dist/style.css`                  | Fonts, tokens, layout, responsive states, presentation, print, reduced motion      |
 | `website/dist/app.js`                     | UI state, examples, workflow orchestration, evidence, corrections, evaluation view |
+| `website/dist/entrance.js`                | Bounded, interruptible entrance animation                                          |
+| `website/dist/read.js`                    | Visible-page OCR, per-document callbacks and cancellation                          |
 | `website/dist/assets/clawback-mark.svg`   | Small circular brand mark and favicon                                              |
 | `website/dist/assets/big-sur-morning.jpg` | Locally served licensed hero photograph                                            |
 | `website/dist/assets/fonts/`              | Local WOFF2 fonts and accompanying OFL notices                                     |
@@ -59,4 +61,12 @@ Before further changes, inspect the current `main` revision so concurrent teamma
 
 ## Homepage entrance
 
-`website/dist/entrance.js` coordinates a 1.7-second photographic reveal, staggered masked headline lines, and the arrival of the sample result. The description, navigation and primary review controls remain immediately usable. Any pointer, keyboard, focus or scroll interaction ends the reveal immediately. Reduced-motion users and direct links to intake or results receive the settled page. The script waits at most 600 ms for the image and display fonts, with a bounded fallback; it does not make API requests or change the review workflow. CSS and JavaScript failure both leave the ordinary page usable.
+`website/dist/entrance.js` coordinates a 2.8-second photographic reveal, separately paced headline lines and the sample result arriving last; the complete composition settles after about 3.2 seconds. On desktop the hero fills the first viewport beneath the navigation. Small screens keep the natural content height. The description, navigation and primary review controls remain immediately usable. Any pointer, keyboard, focus or scroll interaction ends the reveal immediately. Reduced-motion users and direct links to intake or results receive the settled page. The script waits at most 600 ms for the image and display fonts, with a bounded fallback; it does not make API requests or change the review workflow. CSS and JavaScript failure both leave the ordinary page usable.
+
+## Review navigation and latency
+
+A fresh review creates a `?view=review` history entry. Back restores the homepage; Forward restores the completed review from tab memory without another model call. Leaving an active review aborts the pending requests, stops OCR and the calculation worker, and ignores stale results. Forward after an interrupted run offers a deliberate retry. Reloading a review URL explains that documents are not persisted and lets the user start again. No document content, result or identifier is placed in browser history or local storage.
+
+Fixed workflow prerequisites now execute directly. The model still reads both documents and can choose between unresolved clarification steps, but it is no longer called to select an action when only one action is permitted. The first document starts model extraction while OCR processes the second. A correction reuses the already-read documents and the existing calculation worker. The activity log records elapsed time; do not describe a recorded preview or a fallback run as a live-model benchmark.
+
+The main result uses deep forest green with ivory type; evidence sits on a neutral surface. Print overrides restore dark text and bars on white paper. The colour system supports reading hierarchy rather than implying certainty or recovered money.

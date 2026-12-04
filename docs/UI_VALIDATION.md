@@ -36,3 +36,18 @@ The following checks used the actual browser application in the managed static p
 ## Entrance refinement
 
 The opening now reveals the photograph, then the two headline lines, then the sample result. The animation is bounded, interruptible and skipped for reduced motion or direct links. This change affects `index.html`, `style.css` and the small `entrance.js` controller; the bill-review application and calculation engine are unchanged.
+
+## Navigation, speed and entrance follow-up
+
+Base: `2d378dac38c192ab3d1a32d287d4b33d4a0a3b27`.
+
+- Browser Back during a running example returned to an enabled homepage. Forward showed a stopped-review explanation and an explicit retry button. Retry completed correctly.
+- Back after a completed review returned to the homepage. Forward restored the result and highlighted source without another run. Editing the payment after this restoration still produced $258 difference and $54 remaining share.
+- A fresh discrepancy run in the static preview completed in 11.8 seconds with the built-in reader. Its payment correction completed in under 0.1 seconds. These are single local observations, not a live-service speedup ratio.
+- The wrong-patient example still withheld an amount, displayed both names and passed its expected-outcome check.
+- The desktop result and the full-height opening were inspected in the browser. Reduced-motion and direct-link bypasses remain in place; all motion can be interrupted.
+- Syntax checks passed for `app.js`, `read.js` and `entrance.js`.
+
+The change removes forced-action model round trips and overlaps OCR with model extraction; it does not substitute a saved answer for a fresh example. Live timing depends on the browser, network and provider. A 3–6x speedup has not been established by these local checks.
+
+The concurrent summary-box reader merge (`f073b1a`) was preserved, including its engine archive, typed-number checks and guided correction UI. The discrepancy example was also checked against that engine. The matching-balances example passed its expected-outcome check.

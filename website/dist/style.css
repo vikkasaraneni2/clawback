@@ -23,13 +23,13 @@
   font-display: swap;
 }
 :root {
-  --paper: #f7f6f1;
-  --white: #fffefa;
-  --ink: #263e36;
-  --green: #244b43;
-  --muted: #5c6b64;
-  --line: #d9dfd6;
-  --sage: #e8ede5;
+  --paper: #f8f7f4;
+  --white: #ffffff;
+  --ink: #1c302a;
+  --green: #173c33;
+  --muted: #58605b;
+  --line: #dcdcd5;
+  --sage: #efefea;
   --gold: #877144;
   --danger: #983f36;
   --display: Instrument, Georgia, serif;
@@ -291,6 +291,7 @@ svg.ic {
   max-width: 1500px;
   margin: 0 24px;
   min-height: 650px;
+  min-height: max(650px, calc(100svh - 116px));
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   align-items: center;
@@ -313,10 +314,10 @@ svg.ic {
   z-index: -1;
   background: linear-gradient(
     90deg,
-    rgba(245, 245, 235, 0.96) 0%,
-    rgba(245, 245, 235, 0.88) 28%,
-    rgba(241, 242, 232, 0.55) 52%,
-    rgba(241, 242, 232, 0.06) 100%
+    rgba(248, 247, 244, 0.97) 0%,
+    rgba(248, 247, 244, 0.9) 28%,
+    rgba(248, 247, 244, 0.42) 52%,
+    rgba(248, 247, 244, 0) 100%
   );
 }
 .herotext {
@@ -680,7 +681,7 @@ svg.ic {
   border: 1px solid #d8ded2;
   border-radius: 4px;
   padding: 21px 18px;
-  background: #f9faf5;
+  background: #fafaf7;
   transition:
     border-color 0.2s,
     background 0.2s;
@@ -971,9 +972,10 @@ body.reviewing #tracker {
 }
 .review-chart {
   border-radius: 8px;
-  background: #e6ede1;
+  background: #173c33;
+  color: #fffdf6;
   padding: 25px 29px 28px;
-  border: 1px solid #d5dfcc;
+  border: 1px solid #173c33;
 }
 .balance-chart figcaption {
   font-size: 12px;
@@ -1000,14 +1002,14 @@ body.reviewing #tracker {
   height: 6px;
   display: block;
   width: 100%;
-  background: #cfd9c8;
+  background: #456359;
   overflow: visible;
 }
 .track.bill rect {
-  fill: #486a53;
+  fill: #f0eee6;
 }
 .track.share rect {
-  fill: #8ea181;
+  fill: #d4bd8d;
 }
 .working {
   margin: 20px 0;
@@ -1036,8 +1038,8 @@ body.reviewing #tracker {
 .chip {
   text-decoration: underline;
   text-underline-offset: 4px;
-  background: #edf1e6;
-  border: 1px solid #becab4;
+  background: #f5f4ef;
+  border: 1px solid #c7cac2;
   color: var(--ink);
   font-size: 16px;
   min-height: 42px;
@@ -1046,7 +1048,7 @@ body.reviewing #tracker {
   line-height: 1.5;
 }
 .chip:hover {
-  background: #dce7d2;
+  background: #e8e8df;
 }
 .chip[aria-pressed="true"] {
   background: var(--green);
@@ -1080,7 +1082,7 @@ body.reviewing #tracker {
   overflow: auto;
   max-height: calc(100vh - 50px);
   border: 1px solid var(--line);
-  background: #edf0e8;
+  background: #f0f0eb;
   border-radius: 8px;
   padding: 23px;
   scrollbar-width: thin;
@@ -1146,7 +1148,7 @@ body.reviewing #tracker {
   border-left: 3px solid #788b68;
   border-radius: 4px;
   margin: 20px 0 24px;
-  background: #f3f5ed;
+  background: #fffefa;
 }
 .next-step h2 {
   font: 29px/1.14 var(--display);
@@ -1377,8 +1379,8 @@ input[aria-invalid="true"] {
 }
 .saved-banner {
   padding: 13px 17px;
-  background: #edece3;
-  border: 1px solid #d7d8ca;
+  background: #f1f0ea;
+  border: 1px solid #dcdcd5;
   border-radius: 4px;
   font-size: 12px;
   line-height: 1.7;
@@ -1689,21 +1691,21 @@ html[data-entrance="pending"] .scene-card {
   transform: translateY(24px);
 }
 html[data-entrance="active"] .hero-photo {
-  animation: coast-unfold 1.7s cubic-bezier(0.19, 1, 0.22, 1) both;
+  animation: coast-unfold 2.8s cubic-bezier(0.65, 0, 0.25, 1) both;
 }
 html[data-entrance="active"] .reveal-line > * {
-  animation: headline-unfold 1s 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: headline-unfold 1.15s 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 html[data-entrance="active"] .reveal-line + .reveal-line > * {
-  animation-delay: 0.4s;
+  animation-delay: 1.15s;
 }
 html[data-entrance="active"] .scene-card {
-  animation: sample-settle 1s 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: sample-settle 1.2s 1.95s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes coast-unfold {
   from {
     clip-path: inset(0 0 0 100%);
-    transform: scale(1.12);
+    transform: scale(1.16);
   }
   to {
     clip-path: inset(0);
@@ -2460,7 +2462,14 @@ html[data-entrance="active"] .scene-card {
   .next-step {
     break-inside: avoid;
     background: white;
+    color: #1c302a;
     border-color: #aaa;
+  }
+  .track.bill rect {
+    fill: #173c33;
+  }
+  .track.share rect {
+    fill: #877144;
   }
   .big-number {
     font-size: 54pt;

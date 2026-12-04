@@ -22,6 +22,6 @@ The homepage offers three real example runs and a clearly labelled saved review.
 
 PDF files remain in the browser tab, while page text is sent to the configured AI service for reading. The app checks returned amounts against the page and computes balances with deterministic code. It sends no message to a provider. A difference is a question to investigate, not a claim of recovered money.
 
-The visual update changes the interface and supporting assets. The reader, reconciliation engine, server functions and evaluation datasets retain their existing behaviour. See the validation document for tested paths and pending checks before merging the UI branch into production.
+Browser Back returns to the homepage; Forward restores a completed review in the same tab. Leaving an unfinished review cancels its pending work. Fixed workflow steps run directly, while document reading overlaps across the two PDFs. Corrections reuse the existing readings. The original PDFs are still scanned and the reconciliation engine still checks every amount; fresh examples are not replaced with saved answers. See the validation document for observed timings and remaining checks.
 
 [Previous release notes](docs/PREVIOUS_RELEASE_README.md) retain the earlier deployment and validation history; some historical URLs refer to the earlier hosting environment.
