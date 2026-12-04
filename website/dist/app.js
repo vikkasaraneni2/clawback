@@ -167,7 +167,7 @@ function show(r){
  if(r.questions?.length){const d=make('div',undefined,root);d.className='paper';make('h2','Check your documents',d);
  for(const q of r.questions){make('p',q.title,d);make('small',q.detail,d);
  const apply=async(changes)=>{for(const b of root.querySelectorAll('button'))b.disabled=true;try{Object.assign(answers,changes);await runReview(sample,true)}catch{show(r);make('p','Could not update this review. Start again.',root)}};
- if(q.key==='patient_paid'){const inp=make('input',undefined,d);inp.inputMode='decimal';inp.placeholder='0.00';inp.setAttribute('aria-label','Payment in dollars');button('Confirm payment',d,()=>{const cleaned=inp.value.replace(/[\s$,]/g,'');if(/^\d{1,7}(\.\d{1,2})?$/.test(cleaned))apply({payments_confirmed:true,patient_paid:Math.round(Number(cleaned)*100)});else{inp.setCustomValidity('Enter a dollar amount such as 20.00 or $1,000');inp.reportValidity();inp.setCustomValidity('')}})}
+ if(q.key==='patient_paid'){const inp=make('input',undefined,d);inp.inputMode='decimal';inp.placeholder='0.00';inp.setAttribute('aria-label','Payment in dollars');button('Confirm payment',d,()=>{const cleaned=inp.value.replace(/[\s$,]/g,'');if(/^\d{1,7}(\.\d{1,2})?$/.test(cleaned)){for(const k of Object.keys(answers.corrections||{}))if(k.endsWith(':patient_paid'))delete answers.corrections[k];apply({payments_confirmed:true,patient_paid:Math.round(Number(cleaned)*100)})}else{inp.setCustomValidity('Enter a dollar amount such as 20.00 or $1,000');inp.reportValidity();inp.setCustomValidity('')}})}
  else for(const c of q.choices){button(c.label,d,(ev)=>{if(q.key==='amounts_reviewed'&&c.value==='false'){for(const b of d.querySelectorAll('button'))b.disabled=true;make('p','Ask your provider or insurer for a sharper copy of the unclear pages (a PDF saved from their portal reads best), then start a new review.',d);button('Start a new review',d,()=>location.assign(location.pathname));return}apply({[q.key]:c.value==='true'?true:c.value==='false'?false:c.value})})}
  }}
  const checks=details('Comparison checks');for(const c of r.checks){make('h3',c.label,checks);make('p',c.detail,checks)}
@@ -221,6 +221,8 @@ function readingsPanel(root,r){
    const cents=Math.round(Number(num)*100)*(neg?-1:1);
    if(cents<0&&!['balance','total','adjustments'].includes(x.field)){bad=true;input.setCustomValidity('This amount cannot be negative');input.reportValidity();input.setCustomValidity('');break}
    corrections[d.id+':'+x.field]=cents;
+   // The payment answer and the editor must agree: an edited payment replaces the earlier answer.
+   if(d.kind==='bill'&&x.field==='patient_paid'){answers.payments_confirmed=true;answers.patient_paid=cents}
   }
   if(bad)return;
   if(!Object.keys(corrections).length){msg.textContent='Nothing changed. Edit a number first.';return}

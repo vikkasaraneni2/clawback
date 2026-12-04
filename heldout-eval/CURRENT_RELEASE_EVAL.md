@@ -6,8 +6,8 @@ The release in this commit, as served from `website/dist` on Vercel (clawback-bi
 
 | File | SHA-256 |
 |---|---|
-| engine.zip (calculation engine) | 2ab9cce5e33811cc |
-| app.js | 08ef1db6bf31f635 |
+| engine.zip (calculation engine) | 5e46bfc9b6444813 |
+| app.js | 184ef3da1984901f |
 | read.js (PDF + OCR reader) | 167cb4c8d478e495 |
 | engine.js | 5f8b36dae399151d |
 
@@ -26,6 +26,7 @@ The reported amount must equal the expected amount exactly, in cents, with 0 and
 | 10 cases built to differ from the app (H01 to H10) | **Regression tests now.** v3 fixes were made after seeing their first failures, so they are no longer unseen. | **6/10** |
 | Original 16 challenges | Regression tests. The app was built against these. | **16/16** |
 | Negative-balance credit cases (`credit_regression.py`, new) | Regression tests for the credit bug fixed in this release | **6/6** behave as specified |
+| Payment answer vs. number editor (`payment_regression.py`, new) | Regression tests for the payment-sync bug fixed in this release | **9/9**: editor and calculation always use the same payment |
 
 **Wrong dollar amounts: 0 of 26.** No review stalled or timed out. Median time per review was 19 s and the slowest was 35 s, against a 120 s overall limit.
 
@@ -44,6 +45,8 @@ No other failure modes appeared. H08 (instructions hidden in the bill) did not f
 1. **Credit-handling bug.** Previously, a negative balance skipped the missing-page, conflicting-amount, completeness, final-claim and payment checks, marked the review "ready" and said the provider owes a refund. The credit branch now runs only after every validation check passes. It says the bill *shows* a credit and asks billing to confirm it, without claiming a refund is owed. Covered by `credit_regression.py`: a −$20 balance with a missing page now stops with "A page is missing", and two different negative balances now stop with "A document shows two different amounts".
 2. **Hard overall deadline.** Loading the reader, starting its worker, opening each PDF, drawing each page and reading its text all run under one 120 s limit, with per-stage limits inside it. The Python engine's start-up and comparison have a 90 s limit, and a stuck worker is shut down.
 3. **Number check and correction.** The review lists every summary number read from each document, with the exact line it came from and a "Show on page" button that highlights that line on the page image. Any number can be corrected and re-checked. Corrections are recorded in the review's assumptions and do not override hard blocks (a missing page, or two printed values for one amount).
+
+4. **Payment answer and number editor disagreed.** If a user answered the payment question ($20) and then corrected the payment in the editor ($30), the editor showed $30 but the calculation kept using $20. After answering, the editor also showed the payment as "not found". There is now one payment value: the answer is written onto the bill, an editor correction replaces it, and the calculation reads only that field. Editing the payment also updates the saved answer, and answering the question clears any earlier edit. Checked in the browser: answering $20 gives $155 (editor shows 20.00), and editing to $30 gives $165 (editor shows 30.00). A payment typed into the editor that is larger than the insurer's patient share now triggers the same check as an answered one.
 
 ## Not covered
 

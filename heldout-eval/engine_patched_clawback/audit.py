@@ -47,6 +47,14 @@ def readings(d):
 def apply_corrections(documents, a):
     notes = []
     by_id = {d.id: d for d in documents}
+    # One payment value: the answer to the payment question is written onto the bill first,
+    # so the number editor shows it. An editor correction below then replaces it, and the
+    # calculation reads only the bill's patient_paid field.
+    if a.payments_confirmed and a.patient_paid is not None:
+        for d in documents:
+            if d.kind == "bill" and d.patient_paid != a.patient_paid:
+                d.patient_paid = a.patient_paid
+                d.evidence["patient_paid"] = Evidence(doc_id=d.id, page=0, bbox=(0, 0, 0, 0), text=f"Entered by you: {fmt_money(a.patient_paid)}", source="user")
     for key, value in a.corrections.items():
         doc_id, _, field = key.partition(":")
         d = by_id.get(doc_id)
@@ -304,17 +312,18 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
         blockers.append("An insurance statement’s patient-responsibility total disagrees with its rows.")
     if any(e.total is not None and e.total != sum(x.charge for x in e.lines) for e in eobs):
         blockers.append("An insurance statement’s billed total disagrees with its rows.")
-    paid = a.patient_paid if a.payments_confirmed and a.patient_paid is not None else bill.patient_paid
+    paid = bill.patient_paid
+    paid_by_user = getattr(bill.evidence.get("patient_paid"), "source", "") == "user"
     if paid is None:
         r.questions.append(questions_for("patient_paid"))
         blockers.append("Payments already made to the provider need confirmation.")
-    elif a.payments_confirmed and paid > sum(e.responsibility or 0 for e in eobs):
+    elif paid_by_user and paid > sum(e.responsibility or 0 for e in eobs):
         blockers.append(
             f"The payments counted ({fmt_money(paid)}) are more than the insurer's patient responsibility "
             f"({fmt_money(sum(e.responsibility or 0 for e in eobs))}). Check the payment amount; if it is right, "
             "ask billing about a refund or credit instead of a balance difference."
         )
-    elif a.payments_confirmed:
+    elif paid_by_user:
         assumptions.append("You supplied the amount already paid toward this bill.")
     r.checks.append(
         Check(
