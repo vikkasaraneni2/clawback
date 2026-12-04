@@ -42,7 +42,7 @@ async function runReview(isSample, updating=false){
    let action={name:required,key:keys[0]};
    if(!local){
     try{
-     const response=await fetch('https://clawback-review-agent.bsmilen.chatgpt.site/step',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(13000),body:JSON.stringify({phase,status:report?.status||'unknown',questions:keys})});
+     const response=await fetch('/api/step',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(13000),body:JSON.stringify({phase,status:report?.status||'unknown',questions:keys})});
      if(!response.ok)throw Error();
      const choice=await response.json();
      const draftFirst=phase==='checked' && keys.length && choice.name==='prepare_request';
