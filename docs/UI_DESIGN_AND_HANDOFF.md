@@ -1,0 +1,58 @@
+# Clawback interface: design and handoff
+
+## Start here
+
+The application is plain HTML, CSS and JavaScript. There is no build step. Vercel serves `website/dist` and the existing `api/read.js` and `api/step.js` functions. Start with `website/dist/index.html` for the service journey, `website/dist/style.css` for the visual system, and `website/dist/app.js` for interactions and result rendering.
+
+This change preserves the existing reader, Python reconciliation engine, runtime assets and server functions. No model, mathematical rule or evaluation dataset was changed. The interface does not send billing messages or claim to recover money.
+
+## The design
+
+The entrance should make an anxious task feel manageable. The Big Sur photograph establishes space and calm; a directional ivory overlay gives text a dependable background. The headline, “A little clarity. A lot of relief.”, is followed immediately by a concrete explanation and two choices: review documents or try an example. A separate welcome screen would delay that decision, so the reveal is brief, nonblocking, and disabled with reduced-motion preferences.
+
+Instrument Serif provides the editorial display voice. Manrope handles instructions, controls and financial explanations. Both are bundled locally; no external font service receives page requests. Deep green anchors actions, warm ivory provides the reading surface, and subdued supporting tones distinguish evidence without suggesting unsupported confidence. Corners, borders, spacing and focus rings follow one system. Monetary values use tabular figures where supported.
+
+Photography appears on the entrance, where it has an emotional purpose. The document workspace uses clear, quiet surfaces so the result, calculation and original page remain the focus. There are no invented testimonials, accuracy claims or affiliation badges.
+
+## Service journey
+
+1. **Orient.** Explain the two documents and what a review can produce. Both the real example runner and a clearly labelled saved review are available.
+2. **Prepare.** Tell the user where to obtain a bill and EOB. Show PDF, size, page and currency limits before selecting files. The intake count and next instruction respond to what has been selected.
+3. **Review.** Show actual workflow stages and activity. There is no fabricated percentage. Cancel and retry remain available. The existing fallback is stated in the log when a model service is unavailable.
+4. **Understand.** Put the amount, calculation and source page together. Automatically select the bill balance so the evidence column is useful immediately. Each source-backed figure opens its highlighted page.
+5. **Correct.** Prefill the payment editor, validate the amount, update the calculation and message, and explain the change. User confirmations are labelled as confirmations rather than incorrectly highlighted as PDF readings. Corrections to the general readings panel still use the original reconciliation engine.
+6. **Act.** Give the appropriate next step: a billing question, a record to retain, or the missing document to request. The user controls sending. Copy/download remain available for a real document review; synthetic messages are labelled as examples.
+
+## Important interaction details
+
+- The saved review renders its original sample PDF pages without OCR. It remains explicitly labelled as saved. Editing starts a fresh real example instead of submitting updates to an uninitialised worker.
+- Sample PDF links follow the selected case (difference, match or wrong patient); they no longer all point to the discrepancy pair.
+- A user-confirmed payment shows a confirmation panel. It must never point to an old amount on the PDF and call it the corrected amount's source.
+- If payments exceed the EOB share, the displayed calculation uses a zero remaining share, matching the engine's `max(share - paid, 0)` rule.
+- Cancelling a review discards the worker; the next run starts fresh. Selected intake files remain in the tab.
+- Presentation view hides navigation and secondary details while retaining the result, equation, evidence and next step. Escape restores the normal view and toggle state.
+- Privacy information appears at intake and in a keyboard-dismissible native dialog. PDF files stay in the tab; page text goes to the configured AI service. Do not describe the app as fully offline or imply that no sensitive text leaves the browser.
+- Evaluation data are recorded results, not a claim that this UI release reran the model evaluation. The original failed cases remain visible. Horizontal table scrolling stays inside labelled, keyboard-focusable regions.
+
+## File map
+
+| File                                      | Responsibility                                                                     |
+| ----------------------------------------- | ---------------------------------------------------------------------------------- |
+| `website/dist/index.html`                 | Homepage, intake, progress shell, privacy, metadata                                |
+| `website/dist/style.css`                  | Fonts, tokens, layout, responsive states, presentation, print, reduced motion      |
+| `website/dist/app.js`                     | UI state, examples, workflow orchestration, evidence, corrections, evaluation view |
+| `website/dist/assets/clawback-mark.svg`   | Small circular brand mark and favicon                                              |
+| `website/dist/assets/big-sur-morning.jpg` | Locally served licensed hero photograph                                            |
+| `website/dist/assets/fonts/`              | Local WOFF2 fonts and accompanying OFL notices                                     |
+| `docs/UI_VALIDATION.md`                   | What was actually tested and what remains pending                                  |
+| `docs/ASSET_CREDITS.md`                   | Sources, licences and asset policy                                                 |
+
+## Maintenance and release
+
+Use the existing Vercel project. Do not replace its hosting identity, rotate its secrets or upload a second copy of the application to an unrelated service. Review the PR before merging; a branch push is not a production deployment.
+
+For a local static preview, serve `website/dist`. In the managed development environment, use `sites-preview start <checkout>/website`. The static preview has no Vercel API routes and therefore exercises the stated built-in fallback. For provider-backed validation, use a properly configured Vercel preview and its existing server-side key. Never embed that key in the browser or repository.
+
+Before a presentation, open the fresh discrepancy example, select the insurer share to show the evidence, change the payment from $20 to $30 and explain why the question changes from $248 to $258. Show the wrong-patient case as an example of withholding an amount. Use the saved review only as an explicitly identified backup.
+
+Before further changes, inspect the current `main` revision so concurrent teammate edits are preserved. Keep the reconciliation code and its recorded evaluation evidence separate from a visual change. Recheck desktop, narrow mobile, source highlighting and correction provenance whenever the result DOM changes.
