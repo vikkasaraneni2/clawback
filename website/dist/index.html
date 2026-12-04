@@ -1,9 +1,380 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>Clawback · Bill review</title><link rel="stylesheet" href="style.css"></head><body><a class="skip" href="#intake">Skip to upload</a><header><a href="./" class="brand"><img src="assets/clawback-mark.svg" alt="" width="40" height="40">Clawback</a><nav class="top" aria-label="Main"><a href="#how" id="nav-how">How it works</a><a href="#try" id="nav-try">Examples</a><a href="?view=tests" id="nav-tests">Test results</a><button id="privacy" class="plain">Privacy</button></nav></header><main>
-<section id="tracker" aria-label="Review progress" hidden><div class="trackhead"><h2 id="mode">Review progress</h2><span class="trackbtns"><button id="cancel" class="plain">Cancel</button><button id="retry" class="plain" hidden>Retry</button></span></div><ol id="stages" aria-label="Stages"><li data-s="1">Read documents</li><li data-s="2">Match the claim</li><li data-s="3">Compare amounts</li><li data-s="4">Prepare next step</li></ol><ol id="events" aria-live="polite"></ol></section>
-<section id="start">
-<div class="hero"><div class="herotext"><div class="eyebrow">Clarity for medical bills</div><h1>Make sense of<br>your medical bill.</h1><p class="intro">Compare your bill with your insurer’s statement. See the evidence, understand the difference, and prepare your next step.</p><div class="heroactions"><button id="example" class="primary">Try an example <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></button><button id="hero-review" class="secondary">Review my documents</button></div><p class="hint">Start with a sample. No account needed. Your PDFs stay in this browser tab; only page text goes to an AI service, to read it.</p></div>
-<div class="scene"><img src="assets/coastal-morning.jpg" alt="Soft morning light over a quiet coastline" width="1500" height="1000" fetchpriority="high"><aside id="preview" class="scene-card" aria-label="Synthetic example"><div class="label">Synthetic example</div><strong class="money">$248.00</strong><p>to ask billing about</p><p class="eq money">$312 − ($84 − $20) = $248</p><button id="see-evidence" class="accent">See the evidence <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#arrow"/></svg></button><div id="sample-chart" hidden></div></aside></div></div>
-<section class="triplet" id="how"><div><svg class="ic big" aria-hidden="true"><use href="assets/icons.svg#document"/></svg><span class="step">01 · TWO DOCUMENTS</span><h3>Your bill and insurance statement.</h3><p>Start with the amount your provider requests and your insurer’s explanation of benefits.</p></div><div><svg class="ic big" aria-hidden="true"><use href="assets/icons.svg#source"/></svg><span class="step">02 · VISIBLE EVIDENCE</span><h3>Every amount has a source.</h3><p>See the relevant line, check the reading, and correct it if necessary.</p></div><div><svg class="ic big" aria-hidden="true"><use href="assets/icons.svg#compare"/></svg><span class="step">03 · A CLEAR NEXT STEP</span><h3>Know what to ask.</h3><p>Review a supported billing question, or see exactly what information is still needed.</p></div></section>
-<section id="try" class="section" aria-label="Examples"><span class="eyebrow">Try an example</span><h2>A clear answer, including when more is needed.</h2><p class="lead">Each example runs the real reader and engine on sample PDFs and checks the result against the outcome we expect.</p><div class="tries"></div></section>
-<section id="intake" class="section" tabindex="-1"><div class="workspace"><div class="intake"><div class="paper"><div class="sectionhead"><h2>Review my documents</h2><span>One claim at a time · PDF · up to 6 pages, 10 MB each</span></div><div id="files"></div><div class="actions"><button id="review" disabled>Review bill</button></div><p id="status" role="status"></p></div><p class="footnote">Your PDFs stay in this browser tab. To read them, the text of each page is sent to an AI service, which fills in a review form. Every number it returns is checked against your page, and all amounts are calculated in this tab. <a href="?view=tests" class="evallink">See how we tested it →</a> · <a href="?view=sample">View a recorded example</a></p></div></div></section>
-</section><section id="result" hidden tabindex="-1"></section></main><footer><span>Clawback · a student project; not medical, legal or financial advice. Nothing is sent for you.</span><span>Photo by <a href="https://unsplash.com/photos/golden-sunrise-over-a-grassy-coastline-and-calm-ocean-3RHwG4kgCek" rel="noopener">Valentin on Unsplash</a>. No institutional affiliation or endorsement is implied.</span></footer><dialog><h2>Document privacy</h2><p>Your browser opens the PDFs and calculates the amounts. The PDFs never leave this tab, but the text of each page is sent to an AI service so it can read the document into a review form. Clawback does not store it. Every number the AI returns is checked against your page before it is used. Closing or refreshing it clears the review.</p><button id="close">Close</button></dialog><script src="app.js?v=vercel9" type="module"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#f5f4ee" />
+    <meta
+      name="description"
+      content="A clearer view of your medical bill. Compare your bill with your insurance statement, check every amount, and prepare a question for billing."
+    />
+    <title>Clawback — A clearer view of your medical bill</title>
+    <link rel="icon" href="assets/clawback-mark.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="assets/fonts/instrument-serif-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/manrope-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#intake">Skip to document review</a>
+    <header class="site-header">
+      <a href="./" class="brand" aria-label="Clawback home"
+        ><img
+          src="assets/clawback-mark.svg"
+          alt=""
+          width="34"
+          height="34"
+        /><span>clawback</span></a
+      >
+      <nav class="top" aria-label="Main navigation">
+        <a href="#how" id="nav-how">Our approach</a
+        ><a href="#try" id="nav-try">Try an example</a
+        ><a href="?view=tests" id="nav-tests">Test results</a
+        ><button id="privacy" class="plain">Privacy</button>
+      </nav>
+      <a href="#intake" class="header-cta" id="nav-review">Review my bill</a>
+    </header>
+    <main>
+      <section id="tracker" aria-label="Review progress" tabindex="-1" hidden>
+        <div class="trackhead">
+          <div>
+            <span class="eyebrow">A closer look</span>
+            <h2 id="mode">Reviewing your documents</h2>
+          </div>
+          <span class="trackbtns"
+            ><button id="cancel" class="plain">Cancel review</button
+            ><button id="retry" hidden>Try again</button></span
+          >
+        </div>
+        <p class="progress-note">
+          We’ll read both documents, check that they belong together, and
+          compare the amounts. You can stop at any time.
+        </p>
+        <ol id="stages" aria-label="Review stages">
+          <li data-s="1">Read documents</li>
+          <li data-s="2">Match the claim</li>
+          <li data-s="3">Compare amounts</li>
+          <li data-s="4">Prepare next step</li>
+        </ol>
+        <details class="review-log" open>
+          <summary>Review activity</summary>
+          <ol
+            id="events"
+            aria-live="polite"
+            aria-relevant="additions text"
+          ></ol>
+        </details>
+      </section>
+      <section id="start">
+        <section class="hero" aria-labelledby="hero-heading">
+          <img
+            class="hero-photo"
+            src="assets/big-sur-morning.jpg"
+            alt="Morning mist lifting over the cliffs and Pacific Ocean in Big Sur, California"
+            width="2400"
+            height="1600"
+            fetchpriority="high"
+          />
+          <div class="hero-wash"></div>
+          <div class="herotext">
+            <span class="eyebrow">A clearer view of your medical bill</span>
+            <h1 id="hero-heading">
+              A little clarity.<br /><em>A lot of relief.</em>
+            </h1>
+            <p class="intro">
+              Your medical bill should make sense.<br />Compare it with your
+              insurance statement, understand the difference, and know what to
+              ask next.
+            </p>
+            <div class="heroactions">
+              <button id="hero-review" class="primary">Review my bill</button
+              ><button id="example" class="secondary">Try an example</button>
+            </div>
+            <a class="quiet-link" href="?view=sample"
+              >Explore a completed review</a
+            >
+          </div>
+          <aside
+            id="preview"
+            class="scene-card"
+            aria-label="Illustrative result from synthetic sample documents"
+          >
+            <div class="card-top">
+              <span class="mini-mark" aria-hidden="true">c</span
+              ><span>A sample review</span
+              ><span class="sample-label">Example</span>
+            </div>
+            <div class="preview-copy">
+              <span class="label">A difference worth asking about</span
+              ><strong class="preview-amount">$248<span>.00</span></strong>
+              <p>One clear question for your billing office.</p>
+            </div>
+            <dl class="mini-ledger">
+              <div>
+                <dt>Bill balance</dt>
+                <dd>$312.00</dd>
+              </div>
+              <div>
+                <dt>Remaining patient share</dt>
+                <dd>$64.00</dd>
+              </div>
+            </dl>
+            <button id="see-evidence" class="text-action">
+              See how it adds up
+            </button>
+            <div id="sample-chart" hidden></div>
+          </aside>
+          <div class="hero-bottom">
+            <p>
+              No account needed<span aria-hidden="true">·</span>Nothing sent on
+              your behalf
+            </p>
+            <span class="place">Big Sur, California</span>
+          </div>
+        </section>
+        <div class="service-note">
+          <svg class="ic" aria-hidden="true">
+            <use href="assets/icons.svg#document" />
+          </svg>
+          <p>
+            Two documents. A careful comparison.
+            <span>A next step you can understand.</span>
+          </p>
+        </div>
+        <section
+          class="approach section"
+          id="how"
+          aria-labelledby="approach-heading"
+        >
+          <div class="section-intro">
+            <span class="eyebrow">Care in every detail</span>
+            <h2 id="approach-heading">
+              Less uncertainty.<br />More understanding.
+            </h2>
+            <p>
+              You shouldn’t have to become a billing expert to understand what
+              you’re being asked to pay.
+            </p>
+            <a href="#intake" class="text-link">Let’s look at your documents</a>
+          </div>
+          <ol class="service-steps">
+            <li>
+              <svg class="ic" aria-hidden="true">
+                <use href="assets/icons.svg#document" />
+              </svg>
+              <div>
+                <h3>Bring the two sides of the story.</h3>
+                <p>
+                  Your provider’s bill and your insurer’s explanation of
+                  benefits. We’ll check that they refer to the same care.
+                </p>
+              </div>
+            </li>
+            <li>
+              <svg class="ic" aria-hidden="true">
+                <use href="assets/icons.svg#source" />
+              </svg>
+              <div>
+                <h3>See where every amount comes from.</h3>
+                <p>
+                  Follow a figure back to the original page. Check it, correct a
+                  reading, and see the comparison update.
+                </p>
+              </div>
+            </li>
+            <li>
+              <svg class="ic" aria-hidden="true">
+                <use href="assets/icons.svg#compare" />
+              </svg>
+              <div>
+                <h3>Leave with a useful next step.</h3>
+                <p>
+                  Review a question for billing, or see what information is
+                  missing. You choose what happens next.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </section>
+        <section
+          id="try"
+          class="examples section"
+          aria-labelledby="examples-heading"
+        >
+          <div class="section-intro">
+            <span class="eyebrow">See it for yourself</span>
+            <h2 id="examples-heading">
+              Clarity takes<br />
+              different forms.
+            </h2>
+            <p>
+              A difference to question. Numbers that agree. A reason to pause. A
+              careful review makes room for all three.
+            </p>
+            <a href="?view=tests" class="text-link">Explore our test results</a>
+            <p class="examples-note">
+              Synthetic documents. Each example runs the reader and comparison,
+              then checks the expected outcome.
+            </p>
+          </div>
+          <div class="tries"></div>
+        </section>
+        <section
+          id="intake"
+          class="section intake-section"
+          tabindex="-1"
+          aria-labelledby="intake-heading"
+        >
+          <div class="section-intro">
+            <span class="eyebrow">Your review starts here</span>
+            <h2 id="intake-heading">
+              Let’s take a look,<br />
+              <em>together.</em>
+            </h2>
+            <p>
+              Have your bill and insurance statement ready. We’ll guide you from
+              there.
+            </p>
+            <details class="document-help">
+              <summary>Where do I find these documents?</summary>
+              <p>
+                <strong>Medical bill:</strong> download an itemized statement
+                from your provider’s patient portal, or request one from the
+                billing office.
+              </p>
+              <p>
+                <strong>Insurance statement:</strong> look for an “Explanation
+                of Benefits” or “EOB” in your insurer’s member portal. It should
+                cover the same visit or claim.
+              </p>
+              <p>
+                Only have one document? Request the other first, or explore an
+                example above.
+              </p>
+            </details>
+          </div>
+          <div class="intake">
+            <div class="upload-panel">
+              <div class="sectionhead">
+                <h3>Your documents</h3>
+                <span id="upload-count" role="status">0 of 2 ready</span>
+              </div>
+              <p class="upload-limit">
+                One claim · US dollars · PDF · up to 6 pages and 10 MB each
+              </p>
+              <div id="files"></div>
+              <p class="upload-guidance" id="upload-guidance">
+                Start by adding your medical bill.
+              </p>
+              <div class="actions">
+                <button id="review" disabled>Review my documents</button>
+              </div>
+              <p id="status" role="status"></p>
+              <p class="privacy-inline">
+                Your PDFs stay in this tab. Page text is sent to an AI service
+                to read the documents.
+                <button class="inline-button" id="upload-privacy">
+                  How your information is used
+                </button>
+              </p>
+            </div>
+            <p class="footnote">
+              Every returned amount is checked against the page. Calculations
+              happen in your browser. You review the evidence and decide what to
+              do.
+            </p>
+          </div>
+        </section>
+        <section class="closing-note" aria-label="Our promise">
+          <span class="eyebrow">A little less to carry</span>
+          <h2>Understand the bill.<br /><em>Get back to your day.</em></h2>
+          <a href="#intake" class="text-link">Begin your review</a>
+        </section>
+      </section>
+      <section
+        id="result"
+        hidden
+        tabindex="-1"
+        aria-label="Your review"
+      ></section>
+    </main>
+    <footer>
+      <div class="footer-main">
+        <a href="./" class="brand"
+          ><img
+            src="assets/clawback-mark.svg"
+            alt=""
+            width="28"
+            height="28"
+          /><span>clawback</span></a
+        >
+        <p>Clarity, with care.</p>
+        <a href="?view=tests">Test results &amp; limitations</a>
+      </div>
+      <div class="footer-fine">
+        <p>
+          A student project. Not medical, legal or financial advice. A
+          difference is a question for billing, not money recovered. Nothing is
+          sent for you.
+        </p>
+        <p>
+          Big Sur photograph by
+          <a
+            href="https://unsplash.com/photos/a-scenic-view-of-the-ocean-and-cliffs-LTbr4muSCRU"
+            rel="noopener noreferrer"
+            >Matthew Mentley / Unsplash</a
+          >.
+        </p>
+      </div>
+    </footer>
+    <dialog aria-labelledby="privacy-heading">
+      <div class="dialog-head">
+        <span class="eyebrow">Your information</span
+        ><button
+          id="close"
+          class="plain"
+          aria-label="Close privacy information"
+        >
+          Close
+        </button>
+      </div>
+      <h2 id="privacy-heading">A clear view of privacy, too.</h2>
+      <p>
+        Your browser opens the PDFs and calculates the amounts. The PDF files
+        remain in this tab.
+      </p>
+      <p>
+        To read them, Clawback sends the text of each page to an AI service.
+        That text can include names, account details and health information
+        printed on the page. Do not use documents you aren’t comfortable sharing
+        with that service.
+      </p>
+      <p>
+        Clawback does not save your review. The AI service’s own data policies
+        apply to the text it receives. Closing or refreshing the tab clears the
+        review from the app.
+      </p>
+      <p>
+        Every amount returned by the reader is checked against the page before
+        it is used. Nothing is sent to your provider on your behalf.
+      </p>
+    </dialog>
+    <script src="app.js?v=coastal-1" type="module"></script>
+  </body>
+</html>
