@@ -78,6 +78,8 @@ class Answers(Record):
     amounts_reviewed: bool = False
     payments_confirmed: bool = False
     patient_paid: int | None = Field(default=None, ge=0, le=MAX_CENTS)
+    # Numbers the user corrected after checking them against the page: "<doc_id>:<field>" -> cents.
+    corrections: dict[str, int] = Field(default_factory=dict, max_length=20)
 
 
 class Finding(Record):

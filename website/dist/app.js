@@ -15,7 +15,9 @@ for(const [i,title] of ['Medical bill','Insurance statement'].entries()){
 }
 $('privacy').onclick=()=>document.querySelector('dialog').showModal();$('close').onclick=()=>document.querySelector('dialog').close();
 function lock(value){busy=value;for(const node of document.querySelectorAll('#start input,#start button'))node.disabled=value;$('review').disabled=value||!files.every(Boolean)}
-function calculate(payload){return new Promise((resolve,reject)=>{engine.onmessage=e=>e.data.report?resolve(e.data.report):reject(Error(e.data.error));engine.onerror=()=>reject(Error('The document reader could not start. Refresh and try again.'));engine.postMessage(payload)})}
+// The engine worker loads Python on first use. A hard limit covers start-up and the comparison;
+// a stuck worker is shut down so the page never hangs.
+function calculate(payload){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{engine.terminate();engine=new Worker('engine.js');reject(Error('The comparison took longer than 90 seconds. Refresh and try again.'))},90000);engine.onmessage=e=>{clearTimeout(timer);e.data.report?resolve(e.data.report):reject(Error(e.data.error))};engine.onerror=()=>{clearTimeout(timer);reject(Error('The document reader could not start. Refresh and try again.'))};engine.postMessage(payload)})}
 const tracker=$('tracker'), events=$('events');
 async function runReview(isSample, updating=false){
  if(busy)return;
@@ -107,8 +109,8 @@ function nextStep(root, report) {
  const panel = make('section', undefined, root);
  panel.className = 'next-step';
  make('div', 'Next step', panel).className = 'tag';
- if (report.amount === null && /credit in your favor/.test(report.title)) {
-  make('h2', 'Ask billing for your credit', panel);
+ if (report.amount === null && /^The bill shows a .* credit$/.test(report.title)) {
+  make('h2', 'Ask billing to confirm the credit', panel);
   make('p', report.next_action, panel);
   return;
  }
@@ -158,6 +160,7 @@ function show(r){
 
  if(r.reconciliation){const card=make('div',undefined,root);card.className='paper';make('h2','Balance breakdown',card);for(const [label,key] of [['Your share on the EOB','eob_responsibility'],['Already paid','patient_paid'],['Remaining share','remaining'],['Bill balance','bill_balance'],['Difference','difference']]){const row=make('div',undefined,card);row.className='sum';make('span',label,row);make('span',money(r.reconciliation[key]),row)}}
  const details=(title)=>{const el=make('details',undefined,root);make('summary',title,el);return el};
+ readingsPanel(root,r);
  if(sample){const sources=make('nav',undefined,root);sources.className='sample-docs';sources.setAttribute('aria-label','Sample documents');for(const [name,kind] of [['Medical bill (PDF)','bill'],['Insurance statement (PDF)','eob']]){const link=make('a',name,sources);link.href='sample/difference_'+kind+'.pdf';link.target='_blank';link.rel='noopener'}}
  if(!sample&&views.length){const d=details('Review original pages');for(const [i,pages] of views.entries()){const doc=r.documents.find(item=>item.id===String(i));const kind={eob:'Insurance statement',bill:'Medical bill',gfe:'Estimate'}[doc?.kind]||'Document';make('h3',kind,d);make('small',files[i].name,d);pages.forEach((src,n)=>{const img=make('img',undefined,d);img.src=src;img.className='source';img.alt='Page '+(n+1);img.loading='lazy'})}}
  if(r.reconciliation){const notes=details('Payments, refunds and due dates');make('p','This review counts '+money(r.reconciliation.patient_paid)+' in recorded payments. If your receipts show another amount, ask billing for an updated ledger before using the draft.',notes);make('p','A difference is a reason to ask billing for an explanation. Refund eligibility and payment deadlines need confirmation from the billing office. Check the due date on your bill.',notes);}
@@ -169,6 +172,63 @@ function show(r){
  }}
  const checks=details('Comparison checks');for(const c of r.checks){make('h3',c.label,checks);make('p',c.detail,checks)}
  button('Print review',root,()=>window.print()).className='plain';root.focus();window.scrollTo(0,0)
+}
+
+// Shows every summary number the reader found, the exact line it came from, and where it sits on the page.
+// The user can correct any number and re-run the comparison; corrections are listed in the review.
+function readingsPanel(root,r){
+ const docs=(r.documents||[]).filter(d=>d.readings?.length);if(!docs.length)return;
+ const box=make('details',undefined,root);box.className='readings';
+ const needsLook=r.status!=='ready'||r.checks?.some(c=>/readings|difficult to read|two different/i.test(c.detail||''));
+ if(needsLook)box.open=true;
+ make('summary','Check the numbers we read',box);
+ make('p','Each number below was read from your PDF. Compare it with the highlighted line on the page. If one is wrong, fix it and re-check.',box);
+ const edits=[];
+ for(const d of docs){
+  make('h3',d.kind==='eob'?'Insurance statement':'Medical bill',box);
+  for(const x of d.readings){
+   const row=make('div',undefined,box);row.className='reading';
+   const id='read-'+d.id+'-'+x.field;
+   const label=make('label',x.label,row);label.htmlFor=id;
+   const input=make('input',undefined,row);input.id=id;input.inputMode='decimal';
+   const shown=x.value==null?'':(x.value/100).toFixed(2);input.value=shown;input.placeholder=x.value==null?'not found':'';
+   const src=make('small',undefined,row);src.className='source-line';
+   const e=x.evidence;
+   if(e&&e.source==='user')src.textContent='You entered this number.';
+   else if(e){src.textContent='Read from page '+(e.page+1)+': “'+e.text+'”';
+    const pages=views[Number(d.id)];
+    if(pages&&pages[e.page]){
+     const show=make('button','Show on page',row);show.className='plain';let fig;
+     show.onclick=()=>{if(fig){fig.remove();fig=null;show.textContent='Show on page';return}
+      fig=make('figure',undefined,row);fig.className='page-hit';
+      const img=make('img',undefined,fig);img.src=pages[e.page];img.alt='Page '+(e.page+1)+' with the line highlighted';
+      const mark=make('div',undefined,fig);mark.className='hit';
+      const [x0,y0,x1,y1]=e.bbox;mark.style.left=(x0*100)+'%';mark.style.top=(y0*100)+'%';mark.style.width=((x1-x0)*100)+'%';mark.style.height=((y1-y0)*100)+'%';
+      show.textContent='Hide page';};
+    }
+   }else src.textContent='Not found on the page.';
+   edits.push({d,x,input,shown});
+  }
+ }
+ const msg=make('p','',box);msg.setAttribute('role','status');
+ const go=button('Re-check with my corrections',box,async()=>{
+  const corrections={...(answers.corrections||{})};let bad=false;
+  for(const {d,x,input,shown} of edits){
+   const raw=input.value.replace(/[\s$,]/g,'');
+   if(raw===shown||(raw===''&&x.value==null))continue;
+   const neg=/^\(.*\)$/.test(raw)||raw.startsWith('-');const num=raw.replace(/[()\-]/g,'');
+   if(!/^\d{1,7}(\.\d{1,2})?$/.test(num)){bad=true;input.setCustomValidity('Enter an amount such as 120.00');input.reportValidity();input.setCustomValidity('');break}
+   const cents=Math.round(Number(num)*100)*(neg?-1:1);
+   if(cents<0&&!['balance','total','adjustments'].includes(x.field)){bad=true;input.setCustomValidity('This amount cannot be negative');input.reportValidity();input.setCustomValidity('');break}
+   corrections[d.id+':'+x.field]=cents;
+  }
+  if(bad)return;
+  if(!Object.keys(corrections).length){msg.textContent='Nothing changed. Edit a number first.';return}
+  for(const b of root.querySelectorAll('button'))b.disabled=true;
+  answers.corrections=corrections;
+  try{await runReview(sample,true)}catch{msg.textContent='Could not update this review. Start again.'}
+ });
+ go.className='recheck';
 }
 
 if(new URLSearchParams(location.search).get('view')==='sample'){

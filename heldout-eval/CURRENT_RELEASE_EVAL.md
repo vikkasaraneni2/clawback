@@ -1,0 +1,50 @@
+# Clawback current-release evaluation (3 Dec 2026)
+
+## Version tested
+
+The release in this commit, as served from `website/dist` on Vercel (clawback-bill-review.vercel.app). File fingerprints (first 16 hex characters of SHA-256):
+
+| File | SHA-256 |
+|---|---|
+| engine.zip (calculation engine) | 2ab9cce5e33811cc |
+| app.js | 08ef1db6bf31f635 |
+| read.js (PDF + OCR reader) | 167cb4c8d478e495 |
+| engine.js | 5f8b36dae399151d |
+
+**How it was run.** Every PDF pair went through the real site code in headless Chrome: pdf.js renders the pages, tesseract.js reads them, and the Pyodide engine calculates. This is the code path users get, not the earlier desktop-Tesseract harness. Runner: `browser_eval.py`. Raw output: `current_release_results.json`.
+
+The AI step-picker was not called in this run (local server, so the site used its built-in step order). It chooses only which step runs next and which question is asked first. It never reads documents or computes amounts, so it cannot change a result here. It was checked separately against the live site: all 7 workflow stages returned a valid choice.
+
+## Success criterion
+
+The reported amount must equal the expected amount exactly, in cents, with 0 and "no amount" counted as distinct answers. Where the expected answer is "no amount", the review must also name the expected reason (for example patient, provider, final, network, incomplete or currency). For H06, the review must name the duplicate charge. Expected values were frozen in each set's `manifest.json` before any run.
+
+## Results
+
+| Set | Status of the cases | Pass |
+|---|---|---|
+| 10 cases built to differ from the app (H01 to H10) | **Regression tests now.** v3 fixes were made after seeing their first failures, so they are no longer unseen. | **6/10** |
+| Original 16 challenges | Regression tests. The app was built against these. | **16/16** |
+| Negative-balance credit cases (`credit_regression.py`, new) | Regression tests for the credit bug fixed in this release | **6/6** behave as specified |
+
+**Wrong dollar amounts: 0 of 26.** No review stalled or timed out. Median time per review was 19 s and the slowest was 35 s, against a 120 s overall limit.
+
+**There is no unseen test set for this release.** An unbiased score needs a fresh set of documents in layouts the app has not seen, run before any further code changes.
+
+## Named failures
+
+| Failure | Count | Cases | Effect |
+|---|---|---|---|
+| Bill has no patient-payments line, so the app asks the user instead of assuming $0 | 4 | H01, H04, H07, H08 | Safe: no amount until the user answers. Passes after one answer. Deliberate (see original case 14). |
+
+No other failure modes appeared. H08 (instructions hidden in the bill) did not follow the injected text. Case 09 (scanned image, no text layer) now passes through the browser text reader.
+
+## Fixed in this release
+
+1. **Credit-handling bug.** Previously, a negative balance skipped the missing-page, conflicting-amount, completeness, final-claim and payment checks, marked the review "ready" and said the provider owes a refund. The credit branch now runs only after every validation check passes. It says the bill *shows* a credit and asks billing to confirm it, without claiming a refund is owed. Covered by `credit_regression.py`: a −$20 balance with a missing page now stops with "A page is missing", and two different negative balances now stop with "A document shows two different amounts".
+2. **Hard overall deadline.** Loading the reader, starting its worker, opening each PDF, drawing each page and reading its text all run under one 120 s limit, with per-stage limits inside it. The Python engine's start-up and comparison have a 90 s limit, and a stuck worker is shut down.
+3. **Number check and correction.** The review lists every summary number read from each document, with the exact line it came from and a "Show on page" button that highlights that line on the page image. Any number can be corrected and re-checked. Corrections are recorded in the review's assumptions and do not override hard blocks (a missing page, or two printed values for one amount).
+
+## Not covered
+
+Real insurer documents, multi-claim statements, phone photos, and layouts beyond the three synthetic templates used so far.

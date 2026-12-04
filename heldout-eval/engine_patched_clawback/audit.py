@@ -7,7 +7,7 @@ possibly overlapping flags. A missing prerequisite produces no headline.
 from __future__ import annotations
 from collections import defaultdict
 from datetime import date
-from clawback.domain import Answers, Check, Document, Finding, Question, Reconciliation, Report
+from clawback.domain import Answers, Check, Document, Evidence, Finding, Question, Reconciliation, Report
 from clawback.identity import link_documents, normal
 from clawback.textutil import fmt_money, REPEAT_MODIFIERS
 
@@ -21,6 +21,48 @@ SOURCES = [
 
 def evidence(d, *fields):
     return [d.evidence[f] for f in fields if f in d.evidence]
+
+
+EDITABLE = {
+    "bill": [("total", "Total charges"), ("insurance_paid", "Insurance payments"), ("adjustments", "Adjustments"), ("patient_paid", "Payments you made"), ("balance", "Amount due")],
+    "eob": [("total", "Total billed"), ("responsibility", "Your share (patient responsibility)")],
+}
+NON_NEGATIVE = {"insurance_paid", "patient_paid", "responsibility"}
+
+
+def readings(d):
+    """Each summary number as read, with the line it came from, so the user can check it."""
+    out = []
+    for field, label in EDITABLE.get(d.kind, []):
+        e = d.evidence.get(field)
+        out.append({
+            "field": field,
+            "label": label,
+            "value": getattr(d, field),
+            "evidence": e.model_dump() if e else None,
+        })
+    return out
+
+
+def apply_corrections(documents, a):
+    notes = []
+    by_id = {d.id: d for d in documents}
+    for key, value in a.corrections.items():
+        doc_id, _, field = key.partition(":")
+        d = by_id.get(doc_id)
+        if not d or field not in dict(EDITABLE.get(d.kind, [])):
+            continue
+        if field in NON_NEGATIVE and value < 0:
+            continue
+        old = getattr(d, field)
+        if old == value:
+            continue
+        setattr(d, field, value)
+        d.evidence[field] = Evidence(doc_id=d.id, page=0, bbox=(0, 0, 0, 0), text=f"Entered by you: {fmt_money(value)}", source="user")
+        label = dict(EDITABLE[d.kind])[field].lower()
+        was = fmt_money(old) if old is not None else "nothing"
+        notes.append(f"You corrected the {'bill' if d.kind == 'bill' else 'insurance statement'}'s {label} from {was} to {fmt_money(value)}.")
+    return notes
 
 
 def questions_for(kind):
@@ -57,6 +99,9 @@ def questions_for(kind):
 
 def audit(documents: list[Document], answers: Answers | None = None, as_of: date | None = None) -> Report:
     a, today = answers or Answers(), as_of or date.today()
+    # Work on copies so a correction can be undone by simply not sending it again.
+    documents = [d.model_copy(deep=True) for d in documents]
+    corrected = apply_corrections(documents, a)
     r = Report(
         status="incomplete",
         title="A little more information is needed",
@@ -77,6 +122,7 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
             "issues": d.issues,
             "complete": d.complete,
             "reviewed": d.reviewed,
+            "readings": readings(d),
         }
         for d in documents
     ]
@@ -188,13 +234,6 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
             else "Request the matching, complete insurance statement and current itemized bill."
         )
         return finish(r, bill)
-    if bill.balance is not None and bill.balance < 0:
-        r.status = "ready"
-        r.title = f"The provider shows a {fmt_money(-bill.balance)} credit in your favor"
-        r.summary = f"The bill's balance is negative, which means the provider owes you {fmt_money(-bill.balance)}. Ask billing to refund it."
-        r.next_action = "Ask billing to refund the credit, or confirm in writing how it will be applied."
-        r.letter = ""
-        return finish(r, bill)
     blockers = []
     assumptions = []
     if bill.date is None or any(e.date is None for e in eobs):
@@ -205,6 +244,7 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
         blockers.append("A statement is dated in the future. Confirm the document date before comparing balances.")
     if link.user_confirmed:
         assumptions.append("You confirmed the documents concern the same patient, provider and claim.")
+    assumptions.extend(corrected)
     if any(not d.complete for d in [bill, *eobs]):
         blockers.append("At least one document is incomplete or has unreadable service rows.")
     if any(d.lines and any(x.date and x.date > today for x in d.lines) for d in [bill, *eobs]):
@@ -302,6 +342,28 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
             else "Request an updated, clearer or corrected statement from the provider or insurer."
         )
         r.limitations = list(dict.fromkeys(blockers)) + r.limitations
+        return finish(r, bill)
+    if bill.balance < 0:
+        # Runs only after every validation check above has passed. A credit printed on a
+        # statement is not proof of a refund: it may be applied to another visit or account.
+        credit = fmt_money(-bill.balance)
+        r.status = "ready"
+        r.title = f"The bill shows a {credit} credit"
+        r.summary = (
+            f"The bill's balance is negative ({credit}), so the account appears to have a credit. "
+            "A credit on a statement does not by itself confirm a refund is owed; it may be applied to another bill. "
+            "Ask billing to confirm the credit and whether it will be refunded."
+        )
+        r.next_action = "Ask billing to confirm the credit in writing and tell you whether it will be refunded or applied elsewhere."
+        r.checks.append(
+            Check(
+                key="balance",
+                label="Reconcile the balance",
+                status="needs_review",
+                detail=f"The bill shows a balance of {fmt_money(bill.balance)}. No difference was calculated; the credit needs confirmation from billing.",
+            )
+        )
+        r.letter = ""
         return finish(r, bill)
     pr = sum(e.responsibility for e in eobs)
     remaining = max(pr - paid, 0)
