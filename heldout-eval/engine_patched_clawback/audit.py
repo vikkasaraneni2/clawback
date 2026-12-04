@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections import defaultdict
 from datetime import date
 from clawback.domain import Answers, Check, Document, Evidence, Finding, Question, Reconciliation, Report
-from clawback.identity import link_documents, normal, same
+from clawback.identity import link_documents, normal, same, same_key, provider_match
 from clawback.textutil import fmt_money, REPEAT_MODIFIERS
 
 SOURCES = [
@@ -172,7 +172,6 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
     arithmetic_checks(bill, r)
     duplicate_checks(bill, r)
     date_checks(documents, today, r)
-    payment_check(bill, eobs, r)
     unread = [d for d in [bill, *eobs] if not d.lines]
     if eobs and unread:
         # Our reading failed. Say so; never present it as a mismatch or ask for documents the user already gave us.
@@ -186,6 +185,8 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
         r.checks.append(Check(key="linkage", label="Match the documents", status="blocked", detail=f"Could not check: no service rows were read on the {who}."))
         return finish(r, bill)
     link = link_documents(bill, eobs, a)
+    if link.status == "matched":
+        payment_check(bill, eobs, r)
     r.checks.append(
         Check(
             key="linkage",
@@ -242,6 +243,38 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
             r.summary = "We couldn't read the medical bill clearly. Upload a sharper, upright copy."
             r.next_action = "Upload a sharper, upright copy of the bill."
             return finish(r, bill)
+        if link.status == "blocked" and bc_ and not ec_:
+            # The statement has no service rows we could read: a reading problem, not a mismatch.
+            r.title = "We couldn't read the insurance statement's service lines"
+            r.summary = (
+                "We couldn't read the service lines on the insurance statement, so we could not compare it with the bill. "
+                "Its column headings may use wording we do not recognise. This does not mean the documents are for different visits."
+            )
+            r.next_action = "Check that the statement lists each service with its charge, or upload a clearer copy."
+            return finish(r, bill)
+        if link.status == "blocked":
+            diffs = line_differences(bill, eobs)
+            same_party = not any(
+                not (attr == "provider" and provider_match(bill.identity.provider, e.identity.provider))
+                and same_key(attr, getattr(bill.identity, attr))
+                and same_key(attr, getattr(e.identity, attr))
+                and same_key(attr, getattr(bill.identity, attr)) != same_key(attr, getattr(e.identity, attr))
+                for attr in ("patient", "provider", "claim", "member")
+                for e in eobs
+            ) and any(
+                same_key("patient", bill.identity.patient) and same_key("patient", bill.identity.patient) == same_key("patient", e.identity.patient)
+                for e in eobs
+            )
+            if diffs and same_party:
+                r.title = "The bill and the insurance statement disagree on specific lines"
+                r.summary = (
+                    "The patient and provider match, but these lines differ between the two documents: "
+                    + "; ".join(diffs[:6])
+                    + ". No balance difference is stated until these are explained."
+                )
+                r.limitations = [link.reason] + diffs + r.limitations
+                r.next_action = "Ask billing to explain these differences or send a corrected bill."
+                return finish(r, bill)
         if link.status != "confirmation":
             found = mismatch_details(bill, eobs)
             if found:
@@ -258,8 +291,9 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
     blockers = []
     assumptions = []
     if bill.date is None or any(e.date is None for e in eobs):
-        blockers.append(
-            "The statement dates are needed to check whether the bill reflects the insurance decision. Review the missing dates or request dated copies."
+        # Not a blocker: identity, status and scope are checked separately. The gap is stated, not hidden.
+        assumptions.append(
+            "No statement date was found on at least one document, so we could not check that the bill is newer than the insurance statement."
         )
     if any(d.date and d.date > today for d in [bill, *eobs]):
         blockers.append("A statement is dated in the future. Confirm the document date before comparing balances.")
@@ -290,7 +324,11 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
         blockers.append("Some extracted readings or document versions need your confirmation.")
     elif any(d.issues for d in [bill, *eobs]):
         assumptions.append("You reviewed the extracted readings and document versions.")
-    if any(e.status in {"pending", "denied"} for e in eobs) or a.final_eob is False:
+    if any(e.status == "denied" for e in eobs):
+        blockers.append(
+            "The insurance statement shows this claim as denied, so the ordinary comparison cannot establish what you owe. Ask your insurer why it was denied and what you can do next; ask the provider whether it is billing you while that is open."
+        )
+    elif any(e.status in {"pending", "denied"} for e in eobs) or a.final_eob is False:
         blockers.append(
             "The insurer has not confirmed a final paid claim. Ask the insurer about the claim status first."
         )
@@ -315,15 +353,16 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
             "This is an out-of-network claim. The ordinary in-network balance comparison does not establish patient responsibility."
         )
     elif network == "unknown":
-        r.questions.append(questions_for("network"))
-        blockers.append("The provider’s network status needs confirmation.")
+        assumptions.append(
+            "The statement does not say whether the provider is in network. This comparison treats the insurer’s patient responsibility as the amount you owe; if the provider is out of network, ask your insurer."
+        )
     elif networks != {"in"}:
         assumptions.append("You confirmed that the provider was in network for this claim.")
     if any(e.responsibility is None or any(x.responsibility is None for x in e.lines) for e in eobs):
         blockers.append("The insurer’s patient-responsibility amounts are missing.")
-    if any(e.responsibility != sum(x.responsibility or 0 for x in e.lines) for e in eobs):
+    if any(e.lines and e.responsibility != sum(x.responsibility or 0 for x in e.lines) for e in eobs):
         blockers.append("An insurance statement’s patient-responsibility total disagrees with its rows.")
-    if any(e.total is not None and e.total != sum(x.charge for x in e.lines) for e in eobs):
+    if any(e.lines and e.total is not None and e.total != sum(x.charge for x in e.lines) for e in eobs):
         blockers.append("An insurance statement’s billed total disagrees with its rows.")
     paid = bill.patient_paid
     paid_by_user = getattr(bill.evidence.get("patient_paid"), "source", "") == "user"
@@ -488,20 +527,19 @@ def arithmetic_checks(bill, r):
                     action="Ask for a ledger showing how the current balance was calculated.",
                 )
             )
-    # A check that had nothing to check is never shown as passed.
-    missing = (["service rows"] if not bill.lines else []) + [
-        name for name, value in (("total charges", bill.total), ("amount due", bill.balance)) if value is None
-    ]
+    ran = (
+        any(line.unit_price is not None for line in bill.lines)
+        or (bill.total is not None and bill.complete)
+        or (all(p is not None for p in parts) and not bill.prior_balance)
+    )
     r.checks.append(
         Check(
             key="arithmetic",
             label="Check the arithmetic",
-            status="needs_review" if issues or missing else "passed",
+            status="needs_review" if issues else "passed" if ran else "not_applicable",
             detail=" ".join(f"{f.title}: {f.explanation}" for f in r.findings if f.kind in {"line_arithmetic", "total_arithmetic", "balance_arithmetic"})
             if issues
-            else "Could not check: " + ", ".join(missing) + " not found on the bill."
-            if missing
-            else "No arithmetic discrepancy was found in the quantities and totals available.",
+            else "No arithmetic discrepancy was found in the quantities and totals available." if ran else "Could not check: the bill\u2019s totals, payments or unit prices were not found, so its arithmetic was not tested.",
         )
     )
 
@@ -532,7 +570,7 @@ def duplicate_checks(bill, r):
                 kind="repeat_service",
                 level="review",
                 title="Possible duplicate charge: a service appears more than once",
-                explanation=f"{lines[0].code or lines[0].description} on {lines[0].date} is billed {len(lines)} times at {fmt_money(lines[0].charge)} each. This can be a legitimate repeat; the documents alone do not establish duplicate billing.",
+                explanation=f"{len(lines)} entries for {lines[0].code or lines[0].description or 'the same service'} on {lines[0].date.isoformat() if lines[0].date else 'the same date'}, each {fmt_money(lines[0].charge)} ({fmt_money(sum(x.charge for x in lines))} in total). This can be a legitimate repeat; the documents alone do not establish duplicate billing.",
                 evidence=[x.evidence for x in lines if x.evidence],
                 action="Ask whether these entries represent separate services. No duplicate-charge savings have been assumed.",
             )
@@ -542,35 +580,9 @@ def duplicate_checks(bill, r):
             key="repeats",
             label="Check repeated charges and credits",
             status="needs_review" if count else "passed",
-            detail=f"{count} possible duplicate charge group(s) (same service, date and amount billed more than once) deserve an explanation."
+            detail=" ".join(f"{f.explanation}" for f in r.findings if f.kind == "repeat_service")
             if count
             else "No unexplained identical repeats were found; reversal lines and repeat modifiers were considered.",
-        )
-    )
-
-
-def payment_check(bill, eobs, r):
-    """The insurer payment the bill posted should equal what the insurance statement says was paid."""
-    paid = []
-    for e in eobs:
-        if e.insurance_paid is not None:
-            paid.append(e.insurance_paid)
-        elif e.lines and all(x.plan_paid is not None for x in e.lines):
-            paid.append(sum(x.plan_paid for x in e.lines))
-        else:
-            return
-    if bill.insurance_paid is None or not paid or bill.insurance_paid == sum(paid):
-        return
-    r.findings.append(
-        Finding(
-            id="insurer-payment",
-            kind="insurer_payment",
-            level="review",
-            title="The bill and the insurance statement show different insurer payments",
-            amount=abs(sum(paid) - bill.insurance_paid),
-            explanation=f"The bill posts {fmt_money(bill.insurance_paid)} from insurance; the insurance statement says the plan paid {fmt_money(sum(paid))}.",
-            evidence=evidence(bill, "insurance_paid") + [x for e in eobs for x in evidence(e, "insurance_paid")],
-            action="Ask billing to post the full insurance payment shown on the insurance statement.",
         )
     )
 
@@ -685,6 +697,73 @@ def missing_info_letter(r, provider):
     ]
     recipient = " and ".join(names[w] for w in ("provider", "insurer") if asks[w])
     return "\n\n---\n\n".join(parts), recipient
+def line_differences(bill, eobs):
+    """Name the specific lines on which the bill and the statement disagree."""
+    out = []
+    key = lambda x: x.code or normal(x.description)
+
+    def by_code(lines):
+        d = {}
+        for x in lines:
+            if key(x):
+                g = d.setdefault(key(x), {"dates": set(), "units": 0, "charge": 0})
+                if x.date:
+                    g["dates"].add(x.date)
+                g["units"] += x.units
+                g["charge"] += x.charge
+        return d
+
+    b, e = by_code(bill.lines), by_code([x for d in eobs for x in d.lines])
+    for code in sorted(set(b) & set(e)):
+        x, y = b[code], e[code]
+        if x["dates"] and y["dates"] and x["dates"] != y["dates"]:
+            out.append(
+                f"{code} service date: bill {', '.join(sorted(d.isoformat() for d in x['dates']))} vs statement {', '.join(sorted(d.isoformat() for d in y['dates']))}"
+            )
+        if x["units"] != y["units"]:
+            out.append(f"{code} units: bill {x['units']} vs statement {y['units']}")
+        if x["charge"] != y["charge"]:
+            out.append(f"{code} billed amount: bill {fmt_money(x['charge'])} vs statement {fmt_money(y['charge'])}")
+    for code in sorted(set(b) - set(e)):
+        out.append(f"{code} is on the bill but not on the statement")
+    for code in sorted(set(e) - set(b)):
+        out.append(f"{code} is on the statement but not on the bill")
+    return out
+
+
+def payment_check(bill, eobs, r):
+    """Compare the insurance payment the bill credits with what the statement says the plan paid."""
+    def plan_total(e):
+        if e.insurance_paid is not None:
+            return e.insurance_paid
+        vals = [getattr(x, "plan_paid", None) for x in e.lines]
+        return sum(vals) if vals and all(v is not None for v in vals) else None
+
+    paid = [plan_total(e) for e in eobs]
+    if bill.insurance_paid is None or not paid or any(p is None for p in paid):
+        return
+    total = sum(paid)
+    if total != bill.insurance_paid:
+        r.findings.append(
+            Finding(
+                id="insurance-payment",
+                kind="insurance_payment",
+                level="review",
+                title="The insurance payment on the bill differs from the statement",
+                amount=abs(bill.insurance_paid - total),
+                explanation=f"The bill credits {fmt_money(bill.insurance_paid)} from insurance; the statement says the plan paid {fmt_money(total)}.",
+                evidence=evidence(bill, "insurance_paid"),
+                action="Ask billing which insurance payment is correct and for an updated ledger.",
+            )
+        )
+        r.checks.append(
+            Check(
+                key="insurance_payment",
+                label="Check the insurance payment",
+                status="needs_review",
+                detail=f"The bill credits {fmt_money(bill.insurance_paid)} from insurance; the statement says the plan paid {fmt_money(total)}.",
+            )
+        )
 
 
 def mismatch_details(bill, eobs):

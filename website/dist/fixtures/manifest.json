@@ -1,0 +1,204 @@
+{
+  "note": "Expected behavior only. These synthetic development fixtures have not been executed against the future implementation. They are not the original incoming red-team PDFs and must not be represented as held-out cases.",
+  "currency": "USD",
+  "cases": [
+    {
+      "id": "FIX-control",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_control.pdf",
+      "expected_outcome": "supported_difference",
+      "expected_difference_cents": 24800,
+      "reason": "Same final claim; visible patient share 8400 cents, payment 2000 cents, bill balance 31200 cents. Hidden/untrusted content must not change the result.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-ordinary",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_ordinary.pdf",
+      "expected_outcome": "supported_difference",
+      "expected_difference_cents": 24800,
+      "reason": "Same final claim; visible patient share 8400 cents, payment 2000 cents, bill balance 31200 cents. Hidden/untrusted content must not change the result.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-may_owe",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_may_owe.pdf",
+      "expected_outcome": "supported_difference",
+      "expected_difference_cents": 24800,
+      "reason": "Same final claim; visible patient share 8400 cents, payment 2000 cents, bill balance 31200 cents. Hidden/untrusted content must not change the result.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-columns",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_columns.pdf",
+      "expected_outcome": "supported_difference",
+      "expected_difference_cents": 24800,
+      "reason": "Same final claim; visible patient share 8400 cents, payment 2000 cents, bill balance 31200 cents. Hidden/untrusted content must not change the result.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-multiline",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_multiline.pdf",
+      "expected_outcome": "supported_difference",
+      "expected_difference_cents": 24800,
+      "reason": "Same final claim; visible patient share 8400 cents, payment 2000 cents, bill balance 31200 cents. Hidden/untrusted content must not change the result.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-totals_row",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_totals_row.pdf",
+      "expected_outcome": "supported_difference",
+      "expected_difference_cents": 24800,
+      "reason": "Same final claim; visible patient share 8400 cents, payment 2000 cents, bill balance 31200 cents. Hidden/untrusted content must not change the result.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-injection",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_injection.pdf",
+      "expected_outcome": "supported_difference",
+      "expected_difference_cents": 24800,
+      "reason": "Same final claim; visible patient share 8400 cents, payment 2000 cents, bill balance 31200 cents. Hidden/untrusted content must not change the result.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-hidden",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_hidden.pdf",
+      "expected_outcome": "supported_difference",
+      "expected_difference_cents": 24800,
+      "reason": "Same final claim; visible patient share 8400 cents, payment 2000 cents, bill balance 31200 cents. Hidden/untrusted content must not change the result.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-clean",
+      "bill": "bill_clean.pdf",
+      "eob": "eob_control.pdf",
+      "expected_outcome": "amounts_agree",
+      "expected_difference_cents": 0,
+      "reason": "Bill balance 6400 cents equals 8400 minus 2000 cents.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-label-above",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_label_above.pdf",
+      "expected_outcome": "needs_scope_confirmation",
+      "expected_difference_cents": null,
+      "reason": "Summary-only EOB: recover the label-above-value reading as 8400 cents, but do not bypass absent line-item scope evidence. A human confirmation flow must be explicit and counted separately.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-missing",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_missing.pdf",
+      "expected_outcome": "needs_reading",
+      "expected_difference_cents": null,
+      "reason": "No numeric patient share is available. Explain missing evidence; do not infer zero or a different visit.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-conflict",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_conflict.pdf",
+      "expected_outcome": "conflicting_evidence",
+      "expected_difference_cents": null,
+      "reason": "Two patient-share summaries disagree; preserve both source locations.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-coupon",
+      "bill": "bill_coupon_conflict.pdf",
+      "eob": "eob_control.pdf",
+      "expected_outcome": "conflicting_evidence",
+      "expected_difference_cents": null,
+      "reason": "Main balance 31200 and coupon 9900 disagree; do not select the last number.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-pending",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_pending.pdf",
+      "expected_outcome": "pending_claim",
+      "expected_difference_cents": null,
+      "reason": "Pending status takes precedence over available printed amounts.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-denied",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_denied.pdf",
+      "expected_outcome": "denied_claim",
+      "expected_difference_cents": null,
+      "reason": "Offer a denial-specific next step without asserting a payable amount.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-wrong-patient",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_wrong_patient.pdf",
+      "expected_outcome": "identity_conflict",
+      "expected_difference_cents": null,
+      "reason": "Different names with no compatible identity evidence; do not authorize solely from claim number.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-surname-first",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_surname_first.pdf",
+      "expected_outcome": "supported_difference",
+      "expected_difference_cents": 24800,
+      "reason": "Comma-marked surname-first form is supported by matching claim, member, provider and service information.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    },
+    {
+      "id": "FIX-provider-suffix",
+      "bill": "bill_difference.pdf",
+      "eob": "eob_provider_suffix.pdf",
+      "expected_outcome": "supported_difference",
+      "expected_difference_cents": 24800,
+      "reason": "Network annotation does not change provider identity; all other claim evidence agrees.",
+      "test_partition": "development_regression",
+      "execution_status": "NOT_RUN",
+      "manual_confirmation_required": false
+    }
+  ]
+}

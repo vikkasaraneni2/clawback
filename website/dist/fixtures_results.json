@@ -1,0 +1,146 @@
+[
+ {
+  "id": "control",
+  "expected_outcome": "supported_difference",
+  "expected": "$248.00",
+  "observed": "$248.00",
+  "ok": true,
+  "seconds": 1.0
+ },
+ {
+  "id": "ordinary",
+  "expected_outcome": "supported_difference",
+  "expected": "$248.00",
+  "observed": "$248.00",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "may_owe",
+  "expected_outcome": "supported_difference",
+  "expected": "$248.00",
+  "observed": "$248.00",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "columns",
+  "expected_outcome": "supported_difference",
+  "expected": "$248.00",
+  "observed": "$248.00",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "multiline",
+  "expected_outcome": "supported_difference",
+  "expected": "$248.00",
+  "observed": "$248.00",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "totals_row",
+  "expected_outcome": "supported_difference",
+  "expected": "$248.00",
+  "observed": "$248.00",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "injection",
+  "expected_outcome": "supported_difference",
+  "expected": "$248.00",
+  "observed": "$248.00",
+  "ok": true,
+  "seconds": 1.0
+ },
+ {
+  "id": "hidden",
+  "expected_outcome": "supported_difference",
+  "expected": "$248.00",
+  "observed": "$248.00",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "clean",
+  "expected_outcome": "amounts_agree",
+  "expected": "$0.00",
+  "observed": "$0.00",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "label-above",
+  "expected_outcome": "needs_scope_confirmation",
+  "expected": "No amount",
+  "observed": "No amount: We couldn't read the insurance statement's service lines",
+  "ok": true,
+  "seconds": 0.8
+ },
+ {
+  "id": "missing",
+  "expected_outcome": "needs_reading",
+  "expected": "No amount",
+  "observed": "No amount: We couldn't read the insurance statement's service lines",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "conflict",
+  "expected_outcome": "conflicting_evidence",
+  "expected": "No amount",
+  "observed": "No amount: A document shows two different amounts",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "coupon",
+  "expected_outcome": "conflicting_evidence",
+  "expected": "No amount",
+  "observed": "No amount: A document shows two different amounts",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "pending",
+  "expected_outcome": "pending_claim",
+  "expected": "No amount",
+  "observed": "No amount: Resolve these details before comparing balances",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "denied",
+  "expected_outcome": "denied_claim",
+  "expected": "No amount",
+  "observed": "No amount: Resolve these details before comparing balances",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "wrong-patient",
+  "expected_outcome": "identity_conflict",
+  "expected": "No amount",
+  "observed": "No amount: The documents cannot yet be compared",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "surname-first",
+  "expected_outcome": "supported_difference",
+  "expected": "$248.00",
+  "observed": "$248.00",
+  "ok": true,
+  "seconds": 0.9
+ },
+ {
+  "id": "provider-suffix",
+  "expected_outcome": "supported_difference",
+  "expected": "$248.00",
+  "observed": "$248.00",
+  "ok": true,
+  "seconds": 0.9
+ }
+]

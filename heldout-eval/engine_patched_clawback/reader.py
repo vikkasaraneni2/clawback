@@ -17,12 +17,12 @@ class Codes:
 
 
 _FIELDS = {
-    "total": r"total\s+charges?",
+    "total": r"total\s+(?:charges?|billed)(?!\s+amount\s+allowed)|total\s+amount\s+billed",
     "balance": r"balance\s+due|amount\s+due|please\s+pay|patient\s+balance|total\s+due",
-    "insurance_paid": r"insurance\s+(?:payments?|paid)|(?:plan|payer)\s+payments?",
+    "insurance_paid": r"insurance\s+(?:payments?|paid)|(?:plan|payer)\s+payments?|paid\s+by\s+(?:your\s+)?(?:plan|insurance)|total\s+plan\s+paid",
     "adjustments": r"(?:contractual\s+)?adjustments?|discounts?",
     "patient_paid": r"patient\s+payments?|payments?\s+received|you\s+paid",
-    "responsibility": r"total\s+(?:patient\s+responsibility|you\s+owe|your\s+share)|patient\s+responsibility\s+total",
+    "responsibility": r"(?:total\s+)?(?:patient|member|your)\s+responsibility(?:\s+total)?|total\s+(?:you\s+owe|your\s+share)|amount\s+you\s+(?:may\s+)?owe(?:\s+(?:the\s+)?provider)?",
     "prior_balance": r"previous\s+balance|prior\s+balance|balance\s+brought\s+forward",
 }
 
@@ -235,9 +235,19 @@ def from_visible(visible: IngestedDoc, digest: str = "") -> Document:
             r"\b(?:claim\s+status\s*:\s*(?:paid|final|processed)|final\s+explanation|final\s+eob)\b", text, re.I
         ):
             d.status = "final"
-        if not any(sum(bool(p.search(ln.text)) for _, p in EOB_COLUMNS) >= 4 for ln in visible.lines):
+        first_row = next((i for i, ln in enumerate(visible.lines) if find_dates(ln.text) and find_money(ln.text)), len(visible.lines))
+        block = " ".join(ln.text for ln in visible.lines[max(0, first_row - 12) : first_row])
+        if not any(sum(bool(p.search(ln.text)) for _, p in EOB_COLUMNS) >= 4 for ln in visible.lines) and sum(
+            bool(p.search(block)) for _, p in EOB_COLUMNS
+        ) < 4 and not (
+            d.lines
+            and d.responsibility is not None
+            and d.responsibility == sum(x.responsibility or 0 for x in d.lines)
+            and d.total is not None
+            and d.total == sum(x.charge for x in d.lines)
+        ):
             d.issues.append("The insurance table headings are unclear. Review which amounts represent your share.")
-        if d.responsibility is not None and d.responsibility != sum(x.responsibility or 0 for x in d.lines):
+        if d.lines and d.responsibility is not None and d.responsibility != sum(x.responsibility or 0 for x in d.lines):
             d.issues.append("The insurer’s printed total does not match the extracted patient shares.")
         if d.responsibility is None and d.lines:
             d.responsibility = sum(x.responsibility or 0 for x in d.lines)
@@ -245,7 +255,10 @@ def from_visible(visible: IngestedDoc, digest: str = "") -> Document:
             d.total = sum(x.charge for x in d.lines)
     if parsed.kind == "gfe":
         d.total = parsed.gfe.total_estimate_cents
-    if not d.lines:
+    if not d.lines and parsed.kind == "eob" and d.total is not None and d.responsibility is not None:
+        # Totals-only statement: usable once the user confirms the amounts; services are not compared line by line.
+        d.issues.append("This statement lists totals only, so individual services were not compared. Confirm the amounts.")
+    elif not d.lines:
         d.complete = False
         d.issues.append("No complete service rows were read.")
     for key, pattern in PII_PATTERNS.items():

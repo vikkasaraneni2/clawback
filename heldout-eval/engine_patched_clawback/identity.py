@@ -20,9 +20,52 @@ def name_key(value: str) -> str:
     return " ".join(sorted(w for w in re.findall(r"[a-z0-9]+", v) if len(w) > 1))
 
 
+
+_TITLES = {"mr", "mrs", "ms", "miss", "dr", "jr", "sr", "ii", "iii", "iv"}
+
+
+def person_key(value: str) -> str:
+    """Patient name as a comparable key: case, punctuation, 'Last, First' order, titles and
+    initials are ignored. First and last name must still agree, so near-misses such as
+    Maria/Marie or Gonzalez/Gonzales stay different."""
+    text = unicodedata.normalize("NFKC", value or "").casefold()
+    if "," in text:
+        last, _, first = text.partition(",")
+        text = first + " " + last
+    tokens = [t for t in re.sub(r"[^a-z0-9 ]", " ", text).split() if t not in _TITLES]
+    tokens = [t for t in tokens if len(t) > 1] or tokens
+    return (tokens[0] + tokens[-1]) if tokens else ""
+
+
+_NETWORK = re.compile(r"\(\s*(?:in|out)[\s-]*of?[\s-]*network\s*\)|\b(?:in|out)[\s-]*of?[\s-]*network\b", re.I)
+
+
+def provider_key(value: str) -> str:
+    """Provider name without network labels or parenthetical notes."""
+    text = re.sub(r"\([^)]*\)", " ", value or "")
+    return normal(_NETWORK.sub(" ", text))
+
+
+def provider_match(a: str, b: str) -> bool:
+    """Equal after cleanup, or one is the other cut short (a logo that wraps onto a second line)."""
+    x, y = provider_key(a), provider_key(b)
+    if not x or not y:
+        return False
+    short, long_ = sorted((x, y), key=len)
+    return x == y or (len(short) >= 8 and long_.startswith(short))
+
+
+def same_key(attr: str, value: str) -> str:
+    return person_key(value) if attr == "patient" else provider_key(value) if attr == "provider" else normal(value)
+
+
 def same(attr: str, a: str, b: str) -> bool:
-    key = name_key if attr in ("patient", "provider") else normal
-    return key(a) == key(b)
+    """Patients: first and last name agree. Providers: equal after cleanup, or one cut short. IDs: exact."""
+    if attr == "patient":
+        return person_key(a) == person_key(b)
+    if attr == "provider":
+        return provider_match(a, b)
+    return normal(a) == normal(b)
 
 
 def active_lines(lines):
@@ -79,7 +122,14 @@ class Link:
 def link_documents(bill: Document, eobs: list[Document], answers: Answers) -> Link:
     if not eobs:
         return Link("missing", "Add the insurer’s explanation of benefits to compare what you owe.")
-    if any(not e.lines for e in eobs) or not bill.lines:
+    # A statement that prints only totals can still be compared when the claim, patient, provider
+    # and total billed all agree. The user is asked to confirm if any identifier is missing.
+    totals_only = (
+        bool(bill.lines)
+        and all(not e.lines for e in eobs)
+        and all(e.total is not None and e.responsibility is not None and e.total == bill.total for e in eobs)
+    )
+    if (any(not e.lines for e in eobs) and not totals_only) or not bill.lines:
         return Link("blocked", "An itemized service list is missing, so the documents cannot be matched reliably.")
     if any(not line.date or not (line.code or normal(line.description)) for d in [bill, *eobs] for line in d.lines):
         return Link(
@@ -122,7 +172,7 @@ def link_documents(bill: Document, eobs: list[Document], answers: Answers) -> Li
         )
     bk = grouped(bill.lines)
     ek = grouped([x for d in eobs for x in d.lines])
-    if bk != ek:
+    if bk != ek and not totals_only:
         return Link(
             "blocked",
             "The services, dates, quantities, modifiers, or billed amounts do not match completely. A partial or different claim cannot establish a whole-bill discrepancy.",

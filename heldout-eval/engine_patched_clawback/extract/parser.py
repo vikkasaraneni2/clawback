@@ -66,14 +66,14 @@ _BILL_SUMMARY = [
 ]
 
 EOB_COLUMNS = [
-    ("billed_cents", re.compile(r"billed|charged|charges", re.I)),
-    ("allowed_cents", re.compile(r"allowed", re.I)),
-    ("plan_paid_cents", re.compile(r"plan\s+paid|paid\s+by\s+plan|we\s+paid|plan\s+pays|insurance\s+paid", re.I)),
+    ("billed_cents", re.compile(r"billed|charged|charges?\b", re.I)),
+    ("allowed_cents", re.compile(r"allowed|plan\s+discount|negotiated|approved", re.I)),
+    ("plan_paid_cents", re.compile(r"plan\s+paid|paid\s+by\s+plan|we\s+paid|plan\s+pays|insurance\s+(?:paid|pays)|insurer\s+paid|payer\s+paid", re.I)),
     ("deductible_cents", re.compile(r"deductible", re.I)),
     ("copay_cents", re.compile(r"co-?pay", re.I)),
     ("coinsurance_cents", re.compile(r"co-?insurance", re.I)),
     ("not_covered_cents", re.compile(r"not\s+covered", re.I)),
-    ("patient_resp_cents", re.compile(r"you\s+owe|your\s+(?:share|responsibility)|patient\s+resp", re.I)),
+    ("patient_resp_cents", re.compile(r"(?:you|patient|member)\s+owes?|may\s+owe|your\s+(?:share|responsibility)|(?:patient|member)\s+resp", re.I)),
 ]
 DEFAULT_EOB_ORDER = [
     "billed_cents",
@@ -379,16 +379,31 @@ def parse_document(doc: IngestedDoc, ref: RefData) -> ParseResult:
         res.bill = bill
 
     elif kind == "eob":
-        order = DEFAULT_EOB_ORDER
+        # Column order comes from the header line whose column count best fits the rows
+        # actually read; the default 7-column order is one candidate too.
+        candidates = [DEFAULT_EOB_ORDER]
         for ln in lines:
             positions = []
             for key, pat in EOB_COLUMNS:
                 m = pat.search(ln.text)
                 if m:
                     positions.append((m.start(), key))
-            if len(positions) >= 4:
-                order = [k for _, k in sorted(positions)]
-                break
+            if len(positions) >= 2:
+                candidates.append([k for _, k in sorted(positions)])
+        counts = [len(row["monies"]) for _, row in rows]
+        best, best_fit = DEFAULT_EOB_ORDER, -1
+        for cand in reversed(candidates[1:]):
+            fit = sum(1 for c in counts if c == len(cand))
+            if fit >= best_fit and fit > 0:
+                best, best_fit = cand, fit
+        if best_fit < 0 or sum(1 for c in counts if c == len(DEFAULT_EOB_ORDER)) > best_fit:
+            best = DEFAULT_EOB_ORDER
+        order = best
+        if best_fit <= 0 and counts and all(c == 4 for c in counts):
+            # Headings wrapped over several lines: accept billed, allowed, plan paid, you owe only when
+            # every row satisfies allowed - plan paid = you owe, so the columns are confirmed by arithmetic.
+            if all(row["monies"][1] - row["monies"][2] == row["monies"][3] and row["monies"][0] >= row["monies"][1] for _, row in rows):
+                order = ["billed_cents", "allowed_cents", "plan_paid_cents", "patient_resp_cents"]
         eob_lines = []
         for i, (ln, row) in enumerate(rows):
             monies = row["monies"]

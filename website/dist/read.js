@@ -34,7 +34,11 @@ export async function read(files,status){
  const canvas=document.createElement('canvas');canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);
  const drawing=page.render({canvasContext:canvas.getContext('2d'),viewport:view});
  try{await step(drawing.promise,20000,'Drawing a page took too long. Try a smaller or clearer PDF.')}catch(e){drawing.cancel();throw e}
- const {data}=await step(worker.recognize(canvas,{}, {blocks:true,text:false}),40000,'Reading a page took more than 40 seconds. Try a smaller or clearer copy.');
+ const ocr=cv=>step(worker.recognize(cv,{}, {blocks:true,text:false}),40000,'Reading a page took more than 40 seconds. Try a smaller or clearer copy.');
+ const score=d=>{let s=0;for(const b of d.blocks||[])for(const p of b.paragraphs)for(const l of p.lines)for(const w of l.words||[])if(w.confidence>=60&&/[A-Za-z0-9]{3,}/.test(w.text))s++;return s};
+ const turn=(cv,deg)=>{const o=document.createElement('canvas'),q=deg%180!==0;o.width=q?cv.height:cv.width;o.height=q?cv.width:cv.height;const x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(deg*Math.PI/180);x.drawImage(cv,-cv.width/2,-cv.height/2);return o};
+ let {data}=await ocr(canvas),best=score(data);
+ if(best<25){for(const deg of [90,270,180]){if(Date.now()>deadline)break;const c2=turn(canvas,deg),d2=(await ocr(c2)).data,s2=score(d2);if(s2>best*1.5&&s2>=25){canvas.width=c2.width;canvas.height=c2.height;canvas.getContext('2d').drawImage(c2,0,0);data=d2;best=s2;status('Straightened a sideways page');break}c2.width=c2.height=0}}
  for(const block of data.blocks||[])for(const para of block.paragraphs)for(const line of para.lines){
  const words=line.words||[], heights=words.map(w=>w.bbox.y1-w.bbox.y0).sort((a,b)=>a-b);
  const gap=1.25*(heights[Math.floor(heights.length/2)]||1);
