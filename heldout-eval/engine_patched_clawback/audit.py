@@ -585,7 +585,11 @@ def finish(r: Report, bill: Document | None):
             "Please provide an account ledger explaining this difference, or a corrected statement if the balance is incorrect."
         )
     elif r.status in {"blocked", "incomplete", "needs_review"}:
-        body = "\n\nPlease send a current itemized bill and the matching final insurance claim details, including service dates, charges, adjustments, payments and the remaining patient balance."
+        # No amount can be calculated: draft a request for exactly what is missing, and state no amount.
+        r.letter, recipient = missing_info_letter(r, provider)
+        if recipient:
+            r.recipient = recipient
+        return r
     elif r.findings:
         body = "\n\nPlease explain the service entries identified below and provide the corresponding account ledger."
     else:
@@ -596,6 +600,46 @@ def finish(r: Report, bill: Document | None):
         body += "\n\nQuestions:\n" + "\n".join("- " + p for p in points)
     r.letter = start + body + "\n\nThank you,\n[Your name]\n[Account or claim number]"
     return r
+
+
+# What to request when a review cannot reach an amount. Each entry is (text the review already shows,
+# who holds the missing document, what to ask for). Questions the user can answer themselves
+# (network, same claim, payments made) and upload mistakes get no letter.
+MISSING_INFO = [
+    ("An itemized bill is needed", "provider", "An itemized bill for this visit, showing each service date, procedure code, charge, adjustment, payment and the current balance."),
+    ("We couldn't read the medical bill clearly", "provider", "A clear, complete copy of the itemized bill for this visit (a PDF from the patient portal is ideal)."),
+    ("The bill says it has", "provider", "A complete copy of my bill, including every page."),
+    ("Your bill shows two different", "provider", "Confirmation of which amount on my bill is current, or a corrected statement."),
+    ("The bill includes a previous balance", "provider", "A claim-level itemized bill or account ledger for this visit, separate from any earlier balance."),
+    ("service rows do not add up to its stated charges", "provider", "A corrected itemized bill whose service lines add up to the total charges."),
+    ("The bill predates the insurance statement", "provider", "An updated bill that reflects my insurer's final decision on this claim."),
+    ("The documents cannot yet be compared", "insurer", "The explanation of benefits for this exact visit: the same patient, provider, service dates and claim."),
+    ("has not confirmed a final paid claim", "insurer", "Confirmation of this claim's current status, and the final explanation of benefits once it is processed."),
+    ("Final claim processing has not been established", "insurer", "Confirmation that this claim has been finally processed, and the final explanation of benefits."),
+    ("The insurance statement says it has", "insurer", "A complete copy of the explanation of benefits, including every page."),
+    ("Your insurance statement shows two different", "insurer", "Confirmation of which amount on the explanation of benefits is current."),
+    ("patient-responsibility", "insurer", "A complete explanation of benefits showing my patient responsibility for each service."),
+    ("billed total disagrees with its rows", "insurer", "A complete explanation of benefits whose service lines add up to the billed total."),
+]
+
+
+def missing_info_letter(r, provider):
+    shown = " ".join([r.title, r.summary, *r.limitations])
+    asks = {"provider": [], "insurer": []}
+    for phrase, who, ask in MISSING_INFO:
+        if phrase in shown and ask not in asks[who]:
+            asks[who].append(ask)
+    names = {"provider": provider, "insurer": "your insurance company"}
+    sign = {"provider": "[Account or claim number]", "insurer": "[Member ID and claim number]"}
+    parts = [
+        f"To {names[who]}:\n\nHello,\n\nI am reviewing my bill for this visit and need the following before I can check the balance:\n"
+        + "\n".join("- " + a for a in asks[who])
+        + f"\n\nThank you,\n[Your name]\n{sign[who]}"
+        for who in ("provider", "insurer")
+        if asks[who]
+    ]
+    recipient = " and ".join(names[w] for w in ("provider", "insurer") if asks[w])
+    return "\n\n---\n\n".join(parts), recipient
 
 
 def mismatch_details(bill, eobs):

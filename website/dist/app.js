@@ -2,6 +2,17 @@ const $=id=>document.getElementById(id);
 const make=(tag,text,parent)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(parent)parent.append(node);return node};
 const button=(text,parent,fn)=>{const b=make('button',text,parent);b.onclick=fn;return b};
 const money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);
+// Parse a typed dollar amount into cents, checking the whole text first. Accepts 1234, 1234.5, 1,234.56,
+// $1,234.56, -$20, $-20 and ($20.00). Rejects anything else (e.g. 10-0, 1,00, (5, --5), so nothing is
+// silently stripped into a different number. Returns null when the text is not a valid amount.
+const MONEY=/^(\()?\s*(-)?\s*\$?\s*(-)?\s*([1-9]\d{0,2}(?:,\d{3}){1,2}|\d{1,7})(?:\.(\d{1,2}))?\s*(\))?$/;
+function parseMoney(text){
+ const m=MONEY.exec(String(text).trim());if(!m)return null;
+ const [,open,minusA,minusB,whole,frac='',close]=m;
+ if(!open!==!close||[open,minusA,minusB].filter(Boolean).length>1)return null;
+ const cents=Number(whole.replace(/,/g,''))*100+Number(frac.padEnd(2,'0'));
+ return open||minusA||minusB?-cents:cents;
+}
 const files=[null,null];let engine,views=[],answers={},sample=false,busy=false;
 const status=text=>{$('status').textContent=text};
 for(const [i,title] of ['Medical bill','Insurance statement'].entries()){
@@ -67,7 +78,7 @@ async function runReview(isSample, updating=false){
     log('Clarification needed · '+selected.title);phase=phase==='draft_first'?'prepared':'clarified';
    }else if(action.name==='prepare_request'){
     report.letter=draft;
-    log(report.letter&&report.amount!=null?'Billing draft ready for review':'No billing draft needed');phase=phase==='checked' && keys.length?'draft_first':'prepared';
+    log(!report.letter?'No billing draft needed':report.amount!=null?'Billing draft ready for review':'Request for missing information ready');phase=phase==='checked' && keys.length?'draft_first':'prepared';
    }else{
     log('Review complete');show(report);tracker.scrollIntoView({block:'start'});return;
    }
@@ -119,9 +130,8 @@ function nextStep(root, report) {
   const pending = report.checks.some(c => c.status !== 'passed' && /not confirmed a final paid claim/i.test(c.detail));
   const guidance = pending ? 'Ask your insurer when it will issue the final explanation of benefits. Then review the bill again.' : report.questions.length ? 'Answer the questions below using your original documents.' : report.next_action || 'Find a current, complete bill and matching insurance statement, then start a new review.';
   make('p', guidance, panel);
-  return;
- }
- if (report.amount === 0) {
+  // No amount is shown, but a request for the missing documents is (the engine writes it without any amount).
+ } else if (report.amount === 0) {
   make('h2', 'Keep this review', panel);
   make('p', 'There is no excess balance to query. Keep both statements for your records.', panel);
   if (!report.letter) return;
@@ -132,7 +142,7 @@ function nextStep(root, report) {
  }
  if (!report.letter) return;
  const draft = make('details', undefined, panel);
- make('summary', sample ? 'View example message' : 'Review billing message', draft);
+ make('summary', sample ? 'View example message' : report.amount === null ? 'Review request for the missing information' : 'Review billing message', draft);
  const message = make('pre', report.letter, draft);
  if (!sample) {
   const feedback = make('p', '', draft);
@@ -143,7 +153,7 @@ function nextStep(root, report) {
   });
   button('Download letter', draft, () => {
    const url = URL.createObjectURL(new Blob([report.letter], {type:'text/plain'}));
-   const link = make('a'); link.href = url; link.download = 'billing-inquiry.txt'; link.click();
+   const link = make('a'); link.href = url; link.download = report.amount === null ? 'missing-information-request.txt' : 'billing-inquiry.txt'; link.click();
    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
  }
@@ -167,7 +177,7 @@ function show(r){
  if(r.questions?.length){const d=make('div',undefined,root);d.className='paper';make('h2','Check your documents',d);
  for(const q of r.questions){make('p',q.title,d);make('small',q.detail,d);
  const apply=async(changes)=>{for(const b of root.querySelectorAll('button'))b.disabled=true;try{Object.assign(answers,changes);await runReview(sample,true)}catch{show(r);make('p','Could not update this review. Start again.',root)}};
- if(q.key==='patient_paid'){const inp=make('input',undefined,d);inp.inputMode='decimal';inp.placeholder='0.00';inp.setAttribute('aria-label','Payment in dollars');button('Confirm payment',d,()=>{const cleaned=inp.value.replace(/[\s$,]/g,'');if(/^\d{1,7}(\.\d{1,2})?$/.test(cleaned)){for(const k of Object.keys(answers.corrections||{}))if(k.endsWith(':patient_paid'))delete answers.corrections[k];apply({payments_confirmed:true,patient_paid:Math.round(Number(cleaned)*100)})}else{inp.setCustomValidity('Enter a dollar amount such as 20.00 or $1,000');inp.reportValidity();inp.setCustomValidity('')}})}
+ if(q.key==='patient_paid'){const inp=make('input',undefined,d);inp.inputMode='decimal';inp.placeholder='0.00';inp.setAttribute('aria-label','Payment in dollars');button('Confirm payment',d,()=>{const cents=parseMoney(inp.value);if(cents!==null&&cents>=0){for(const k of Object.keys(answers.corrections||{}))if(k.endsWith(':patient_paid'))delete answers.corrections[k];apply({payments_confirmed:true,patient_paid:cents})}else{inp.setCustomValidity('Enter a dollar amount such as 20.00 or $1,000');inp.reportValidity();inp.setCustomValidity('')}})}
  else for(const c of q.choices){button(c.label,d,(ev)=>{if(q.key==='amounts_reviewed'&&c.value==='false'){for(const b of d.querySelectorAll('button'))b.disabled=true;make('p','Ask your provider or insurer for a sharper copy of the unclear pages (a PDF saved from their portal reads best), then start a new review.',d);button('Start a new review',d,()=>location.assign(location.pathname));return}apply({[q.key]:c.value==='true'?true:c.value==='false'?false:c.value})})}
  }}
  const checks=details('Comparison checks');for(const c of r.checks){make('h3',c.label,checks);make('p',c.detail,checks)}
@@ -207,25 +217,28 @@ function readingsPanel(root,r){
       show.textContent='Hide page';};
     }
    }else src.textContent='Not found on the page.';
-   edits.push({d,x,input,shown});
+   edits.push({d,x,input});
   }
  }
  const msg=make('p','',box);msg.setAttribute('role','status');
  const go=button('Re-check with my corrections',box,async()=>{
-  const corrections={...(answers.corrections||{})};let bad=false;
-  for(const {d,x,input,shown} of edits){
-   const raw=input.value.replace(/[\s$,]/g,'');
-   if(raw===shown||(raw===''&&x.value==null))continue;
-   const neg=/^\(.*\)$/.test(raw)||raw.startsWith('-');const num=raw.replace(/[()\-]/g,'');
-   if(!/^\d{1,7}(\.\d{1,2})?$/.test(num)){bad=true;input.setCustomValidity('Enter an amount such as 120.00');input.reportValidity();input.setCustomValidity('');break}
-   const cents=Math.round(Number(num)*100)*(neg?-1:1);
-   if(cents<0&&!['balance','total','adjustments'].includes(x.field)){bad=true;input.setCustomValidity('This amount cannot be negative');input.reportValidity();input.setCustomValidity('');break}
+  // Check every field before changing anything; a single bad field leaves the review untouched.
+  const changed=[];
+  for(const {d,x,input} of edits){
+   const typed=input.value.trim();
+   if(typed===''&&x.value==null)continue;
+   const cents=parseMoney(typed);
+   const problem=cents===null?'Enter an amount such as 120.00, 1,234.56 or -20.00':cents<0&&!['balance','total','adjustments'].includes(x.field)?'This amount cannot be negative':'';
+   if(problem){input.setCustomValidity(problem);input.reportValidity();input.setCustomValidity('');msg.textContent=x.label+': '+problem+'. Nothing was changed.';return}
+   if(cents!==x.value)changed.push({d,x,cents});
+  }
+  if(!changed.length){msg.textContent='Nothing changed. Edit a number first.';return}
+  const corrections={...(answers.corrections||{})};
+  for(const {d,x,cents} of changed){
    corrections[d.id+':'+x.field]=cents;
    // The payment answer and the editor must agree: an edited payment replaces the earlier answer.
    if(d.kind==='bill'&&x.field==='patient_paid'){answers.payments_confirmed=true;answers.patient_paid=cents}
   }
-  if(bad)return;
-  if(!Object.keys(corrections).length){msg.textContent='Nothing changed. Edit a number first.';return}
   for(const b of root.querySelectorAll('button'))b.disabled=true;
   answers.corrections=corrections;
   try{await runReview(sample,true)}catch{msg.textContent='Could not update this review. Start again.'}
