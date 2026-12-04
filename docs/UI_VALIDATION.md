@@ -32,3 +32,7 @@ The following checks used the actual browser application in the managed static p
 2. Confirm the provider-backed run reaches the expected outcome and that the source highlights correspond to the selected amounts.
 3. Correct the payment, inspect the updated draft, and verify that the correction is labelled as user-supplied evidence.
 4. Check the phone layout, reduced-motion setting and presentation view on the team's actual presentation machine.
+
+## Entrance refinement
+
+The opening now reveals the photograph, then the two headline lines, then the sample result. The animation is bounded, interruptible and skipped for reduced motion or direct links. This change affects `index.html`, `style.css` and the small `entrance.js` controller; the bill-review application and calculation engine are unchanged.

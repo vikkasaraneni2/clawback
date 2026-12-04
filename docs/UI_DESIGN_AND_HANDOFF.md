@@ -56,3 +56,7 @@ For a local static preview, serve `website/dist`. In the managed development env
 Before a presentation, open the fresh discrepancy example, select the insurer share to show the evidence, change the payment from $20 to $30 and explain why the question changes from $248 to $258. Show the wrong-patient case as an example of withholding an amount. Use the saved review only as an explicitly identified backup.
 
 Before further changes, inspect the current `main` revision so concurrent teammate edits are preserved. Keep the reconciliation code and its recorded evaluation evidence separate from a visual change. Recheck desktop, narrow mobile, source highlighting and correction provenance whenever the result DOM changes.
+
+## Homepage entrance
+
+`website/dist/entrance.js` coordinates a 1.7-second photographic reveal, staggered masked headline lines, and the arrival of the sample result. The description, navigation and primary review controls remain immediately usable. Any pointer, keyboard, focus or scroll interaction ends the reveal immediately. Reduced-motion users and direct links to intake or results receive the settled page. The script waits at most 600 ms for the image and display fonts, with a bounded fallback; it does not make API requests or change the review workflow. CSS and JavaScript failure both leave the ordinary page usable.

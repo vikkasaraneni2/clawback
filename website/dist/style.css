@@ -308,7 +308,6 @@ svg.ic {
 .hero-photo {
   object-fit: cover;
   object-position: center 68%;
-  animation: landscape-enter 1.4s var(--ease) both;
 }
 .hero-wash {
   z-index: -1;
@@ -322,7 +321,6 @@ svg.ic {
 }
 .herotext {
   max-width: 620px;
-  animation: arrive 0.8s var(--ease) both;
 }
 .herotext .eyebrow {
   font-size: 11px;
@@ -400,7 +398,6 @@ svg.ic {
   box-shadow: 0 18px 60px #0c302024;
   backdrop-filter: blur(14px);
   border-radius: 8px;
-  animation: arrive 1s 0.1s var(--ease) both;
 }
 .card-top {
   display: flex;
@@ -1665,12 +1662,69 @@ dialog .plain {
     transform: none;
   }
 }
-@keyframes landscape-enter {
+/* A short editorial reveal: coast first, two lines of type, then the example.
+   Description and primary controls stay visible and usable throughout. */
+.reveal-line {
+  display: block;
+  overflow: hidden;
+  padding: 0.1em 0.08em 0.16em;
+  margin: -0.1em -0.08em -0.16em;
+}
+.reveal-line > span,
+.reveal-line > em {
+  display: block;
+}
+html[data-entrance="pending"] .hero-photo {
+  clip-path: inset(0 0 0 100%);
+}
+html[data-entrance="pending"] .reveal-line > * {
+  opacity: 0;
+  transform: translateY(115%);
+}
+html[data-entrance="pending"] .scene-card {
+  opacity: 0;
+  transform: translateY(24px);
+}
+html[data-entrance="active"] .hero-photo {
+  animation: coast-unfold 1.7s cubic-bezier(0.19, 1, 0.22, 1) both;
+}
+html[data-entrance="active"] .reveal-line > * {
+  animation: headline-unfold 1s 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+html[data-entrance="active"] .reveal-line + .reveal-line > * {
+  animation-delay: 0.4s;
+}
+html[data-entrance="active"] .scene-card {
+  animation: sample-settle 1s 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes coast-unfold {
   from {
-    transform: scale(1.035);
+    clip-path: inset(0 0 0 100%);
+    transform: scale(1.12);
   }
   to {
+    clip-path: inset(0);
     transform: scale(1);
+  }
+}
+@keyframes headline-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(115%) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sample-settle {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 @media (min-width: 1548px) {
@@ -2351,6 +2405,13 @@ dialog .plain {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  html[data-entrance] .hero-photo,
+  html[data-entrance] .reveal-line > *,
+  html[data-entrance] .scene-card {
+    clip-path: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
   html {
     scroll-behavior: auto;
   }
