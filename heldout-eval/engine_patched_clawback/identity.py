@@ -12,6 +12,19 @@ def normal(value: str) -> str:
     return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKC", value).casefold())
 
 
+def name_key(value: str) -> str:
+    """The same person or provider however the name is laid out: case, punctuation, word order,
+    middle initials and labels such as '(In-network)' do not matter."""
+    v = unicodedata.normalize("NFKC", value or "").casefold()
+    v = re.sub(r"\(.*?\)|\b(?:in|out)[\s-]*(?:of[\s-]*)?network\b", " ", v)
+    return " ".join(sorted(w for w in re.findall(r"[a-z0-9]+", v) if len(w) > 1))
+
+
+def same(attr: str, a: str, b: str) -> bool:
+    key = name_key if attr in ("patient", "provider") else normal
+    return key(a) == key(b)
+
+
 def active_lines(lines):
     """Cancel exact charge/reversal pairs without guessing which other lines they amend."""
     positive = defaultdict(list)
@@ -73,15 +86,26 @@ def link_documents(bill: Document, eobs: list[Document], answers: Answers) -> Li
             "blocked",
             "A service date or service description is missing. Confirm the source document before comparing balances.",
         )
+    differs, claims_match = [], bool(eobs)
     for eob in eobs:
+        # A matching claim number outweighs a name or member-ID difference: the user is asked, not stopped.
+        same_claim = bool(normal(bill.identity.claim)) and normal(bill.identity.claim) == normal(eob.identity.claim)
+        claims_match = claims_match and same_claim
         for attr, label in [
             ("patient", "patient names"),
             ("member", "member identifiers"),
             ("provider_npi", "provider identifiers"),
             ("provider", "provider names"),
         ]:
-            a, b = normal(getattr(bill.identity, attr)), normal(getattr(eob.identity, attr))
-            if a and b and a != b:
+            a, b = getattr(bill.identity, attr), getattr(eob.identity, attr)
+            if normal(a) and normal(b) and not same(attr, a, b):
+                # A member ID is often mistyped or reissued, so it is always a question. With a matching
+                # claim number, patient and provider name differences are questions too. An NPI never is.
+                # Two names with no word in common are different people or providers, whatever the claim says.
+                similar = attr not in ("patient", "provider") or set(name_key(a).split()) & set(name_key(b).split())
+                if (same_claim or attr == "member") and attr != "provider_npi" and similar:
+                    differs.append(f"the {label} differ (bill “{a}”, statement “{b}”)")
+                    continue
                 return Link(
                     "conflict", f"The {label} differ. These documents may concern different people or providers."
                 )
@@ -122,15 +146,15 @@ def link_documents(bill: Document, eobs: list[Document], answers: Answers) -> Li
     for line in active_lines(bill.lines):
         if pools[service_key(line)]:
             pairs.append((line.id, pools[service_key(line)].pop()))
-    strong = all(
-        normal(bill.identity.patient)
-        and normal(bill.identity.patient) == normal(e.identity.patient)
+    strong = not differs and all(
+        name_key(bill.identity.patient)
+        and same("patient", bill.identity.patient, e.identity.patient)
         and (
             (
                 normal(bill.identity.provider_npi)
                 and normal(bill.identity.provider_npi) == normal(e.identity.provider_npi)
             )
-            or (normal(bill.identity.provider) and normal(bill.identity.provider) == normal(e.identity.provider))
+            or (name_key(bill.identity.provider) and same("provider", bill.identity.provider, e.identity.provider))
         )
         and normal(bill.identity.claim)
         and normal(bill.identity.claim) == normal(e.identity.claim)
@@ -141,7 +165,9 @@ def link_documents(bill: Document, eobs: list[Document], answers: Answers) -> Li
     if not strong and answers.same_claim is not True:
         return Link(
             "confirmation",
-            "The services match, but the visible identifiers do not fully establish that these are the same claim.",
+            ("The claim numbers and services match, but " if claims_match else "The services match, but ") + "; ".join(dict.fromkeys(differs)) + ". Confirm these are the same claim."
+            if differs
+            else "The services match, but the visible identifiers do not fully establish that these are the same claim.",
             pairs,
         )
     return Link(

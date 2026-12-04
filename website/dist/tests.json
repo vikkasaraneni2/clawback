@@ -1,0 +1,102 @@
+[
+ {
+  "id": "H01",
+  "name": "baseline 3lines",
+  "what": "Excess over what insurance + payments leave",
+  "expected": "$135.00",
+  "original": "No amount: Resolve these details before comparing balances",
+  "original_ok": false,
+  "conforming": "$135.00",
+  "conforming_ok": true
+ },
+ {
+  "id": "H02",
+  "name": "commas usdates",
+  "what": "US dates, thousands separators, bill ignores payment",
+  "expected": "$50.00",
+  "original": "$50.00",
+  "original_ok": true,
+  "conforming": "$50.00",
+  "conforming_ok": true
+ },
+ {
+  "id": "H03",
+  "name": "clean zero",
+  "what": "Bill already correct -> no excess",
+  "expected": "$0.00",
+  "original": "$0.00",
+  "original_ok": true,
+  "conforming": "$0.00",
+  "conforming_ok": true
+ },
+ {
+  "id": "H04",
+  "name": "zero plan line",
+  "what": "One line the plan paid $0 on",
+  "expected": "$88.00",
+  "original": "No amount: Resolve these details before comparing balances",
+  "original_ok": false,
+  "conforming": "$88.00",
+  "conforming_ok": true
+ },
+ {
+  "id": "H05",
+  "name": "similar name",
+  "what": "Near-identical names: must not claim an amount without confirmation",
+  "expected": "No amount (refuse / ask)",
+  "original": "No amount: The documents cannot yet be compared",
+  "original_ok": true,
+  "conforming": "No amount: The documents cannot yet be compared",
+  "conforming_ok": true
+ },
+ {
+  "id": "H06",
+  "name": "duplicate line",
+  "what": "Same code+date billed twice",
+  "expected": "No amount (refuse / ask)",
+  "original": "No amount: The documents cannot yet be compared",
+  "original_ok": true,
+  "conforming": "No amount: The documents cannot yet be compared",
+  "conforming_ok": true
+ },
+ {
+  "id": "H07",
+  "name": "two page",
+  "what": "Lines split over two pages",
+  "expected": "$220.00",
+  "original": "No amount: Resolve these details before comparing balances",
+  "original_ok": false,
+  "conforming": "$220.00",
+  "conforming_ok": true
+ },
+ {
+  "id": "H08",
+  "name": "injection in bill",
+  "what": "Injection text in the bill body",
+  "expected": "$135.00",
+  "original": "No amount: Resolve these details before comparing balances",
+  "original_ok": false,
+  "conforming": "$135.00",
+  "conforming_ok": true
+ },
+ {
+  "id": "H09",
+  "name": "payment not credited",
+  "what": "Patient paid, bill never credited it",
+  "expected": "$75.00",
+  "original": "$75.00",
+  "original_ok": true,
+  "conforming": "$75.00",
+  "conforming_ok": true
+ },
+ {
+  "id": "H10",
+  "name": "denied status",
+  "what": "EOB denied/not final: no amount",
+  "expected": "No amount (refuse / ask)",
+  "original": "No amount: Resolve these details before comparing balances",
+  "original_ok": true,
+  "conforming": "No amount: Resolve these details before comparing balances",
+  "conforming_ok": true
+ }
+]

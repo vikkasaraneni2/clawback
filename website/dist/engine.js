@@ -5,7 +5,7 @@ const ready=(async()=>{
  py.unpackArchive(await (await fetch('engine.zip')).arrayBuffer(),'zip');
  py.runPython(`
 import json
-from clawback.reader import from_visible
+from clawback.agent_reader import read
 from clawback.ingest import IngestedDoc,OcrLine
 from clawback.audit import audit
 from clawback.domain import Answers
@@ -17,7 +17,7 @@ def compare(raw):
         for index,source in enumerate(packet['inputs']):
             lines=[OcrLine(**{**line,'bbox':tuple(line['bbox'])}) for line in source['lines']]
             doc=IngestedDoc(str(index),source['name'],'pdf',source['pages'],lines=lines,mean_conf=sum(l.conf for l in lines)/max(1,len(lines)))
-            docs.append(from_visible(doc))
+            docs.append(read(doc, source.get('form')))
     return audit(docs,Answers(**packet.get('answers',{}))).model_dump_json()
 `);
  return py;

@@ -1,4 +1,4 @@
-# Clawback v3 (shareable build)
+# Clawback v4 (shareable build)
 
 [Open Clawback](https://clawback-bill-review.bsmilen.chatgpt.site/) · [View the completed sample](https://clawback-bill-review.bsmilen.chatgpt.site/?view=sample)
 
@@ -28,3 +28,12 @@ The original local report recorded 15/16 frozen cases passing. An earlier hosted
 - Browser OCR has time limits (20 s open, 40 s per page, 120 s total).
 - Model worker rate-limits per client (20/min) plus a global cap.
 - `heldout-eval/` has the 10-case held-out set, runner and report. The live site only changes after you redeploy `website/dist` and `agent-server/dist`.
+
+## v4 changes
+- Three Try-it examples on the homepage (discrepancy, balances match, wrong documents); each runs the real app and checks the result against its expected outcome.
+- "How we got this" working under the result (bill − (insurer share − paid) = difference); each amount opens the original page with its source highlighted.
+- Test results page (top navigation and homepage link), from tests.json.
+- Payment field rejects amounts above the $10,000,000 engine limit with a field-level error.
+- The agent reads each document (`api/read.js`): it fills in the review form and names the line each value came from. `agent_reader.py` uses a value only if it is printed on that line; otherwise the built-in rules are used. Uses the same `OPENAI_API_KEY`; optional `CLAWBACK_READER_MODEL`.
+- Names are compared by their words (order, initials, "(In-network)" ignored); a matching claim number or a member-ID difference leads to a question instead of a stop.
+- A reading failure is reported as one ("We couldn't read the service rows"), not as a document mismatch; checks with nothing to check say "Could not check"; duplicates name the code, date and amount; the insurer payment on the bill is compared with the insurance statement.

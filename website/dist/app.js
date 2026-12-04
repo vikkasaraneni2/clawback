@@ -13,7 +13,7 @@ function parseMoney(text){
  const cents=Number(whole.replace(/,/g,''))*100+Number(frac.padEnd(2,'0'));
  return open||minusA||minusB?-cents:cents;
 }
-const files=[null,null];let engine,views=[],answers={},sample=false,busy=false;
+const files=[null,null];let engine,views=[],answers={},sample=false,busy=false,demo='difference';
 const status=text=>{$('status').textContent=text};
 for(const [i,title] of ['Medical bill','Insurance statement'].entries()){
  const row=make('div',undefined,$('files'));row.className='row';
@@ -25,17 +25,18 @@ for(const [i,title] of ['Medical bill','Insurance statement'].entries()){
  input.onchange=()=>{let f=input.files[0];status('');if(f&&(!f.size||f.size>10*1024*1024)){status('Choose a nonempty PDF under 10 MB.');input.value='';f=null}files[i]=f;desc.textContent=f?.name||(i?'Explanation of benefits (EOB)':'Itemized bill from your provider');pick.textContent=f?'Replace':'Choose PDF';$('review').disabled=!files.every(Boolean)};
 }
 $('privacy').onclick=()=>document.querySelector('dialog').showModal();$('close').onclick=()=>document.querySelector('dialog').close();
+$('nav-try').onclick=e=>{if(!$('start').hidden){e.preventDefault();$('try').scrollIntoView()}else{e.preventDefault();location.assign(location.pathname+'#try')}};
 function lock(value){busy=value;for(const node of document.querySelectorAll('#start input,#start button'))node.disabled=value;$('review').disabled=value||!files.every(Boolean)}
 // The engine worker loads Python on first use. A hard limit covers start-up and the comparison;
 // a stuck worker is shut down so the page never hangs.
 function calculate(payload){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{engine.terminate();engine=new Worker('engine.js');reject(Error('The comparison took longer than 90 seconds. Refresh and try again.'))},90000);engine.onmessage=e=>{clearTimeout(timer);e.data.report?resolve(e.data.report):reject(Error(e.data.error))};engine.onerror=()=>{clearTimeout(timer);reject(Error('The document reader could not start. Refresh and try again.'))};engine.postMessage(payload)})}
 const tracker=$('tracker'), events=$('events');
-async function runReview(isSample, updating=false){
+async function runReview(isSample, updating=false, set='difference'){
  if(busy)return;
- lock(true);sample=isSample;
+ lock(true);sample=isSample;demo=isSample?set:null;
  tracker.hidden=false;events.replaceChildren();$('mode').textContent='Agent review';
  tracker.scrollIntoView({block:'start'});status('');
- let local=false, report, inputs, selected, draft;
+ let local=false, report, inputs, selected, draft, agentReads;
  let phase=updating?'read':'start';
  let sourceFiles=files;
  function log(title){const row=make('li',title,events);return row}
@@ -44,7 +45,7 @@ async function runReview(isSample, updating=false){
    log('Starting document review');
    answers={};engine?.terminate();engine=new Worker('engine.js');
    if(isSample)sourceFiles=await Promise.all(['bill','eob'].map(async kind=>{
-    const response=await fetch('sample/difference_'+kind+'.pdf');
+    const response=await fetch('sample/'+set+'_'+kind+'.pdf');
     if(!response.ok)throw Error('Sample files unavailable.');
     return new File([await response.blob()],'sample_'+kind+'.pdf',{type:'application/pdf'})
    }));
@@ -66,8 +67,13 @@ async function runReview(isSample, updating=false){
    if(action.name==='inspect_documents'){
     const row=log('Reading document pages…');const {read}=await import('./read.js');
     const output=await read(sourceFiles,text=>row.textContent=text);
-    inputs=output.inputs;views=output.sources;row.textContent='Read '+views.reduce((n,p)=>n+p.length,0)+' pages from two PDFs';phase='read';
+    inputs=output.inputs;views=output.sources;
+    // The agent reads each page into the review form while the next step is chosen. The engine checks every
+    // value against the page; if the agent is unavailable the engine uses its built-in rules.
+    agentReads=Promise.all(inputs.map(async input=>{try{const r=await fetch('/api/read',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000),headers:{'Content-Type':'application/json'},body:JSON.stringify({lines:input.lines.slice(0,600).map(l=>l.text.slice(0,300))})});if(!r.ok)return false;input.form=await r.json();return true}catch{return false}}));
+    row.textContent='Read '+views.reduce((n,p)=>n+p.length,0)+' pages from two PDFs';phase='read';
    }else if(action.name==='reconcile_documents'){
+    if(agentReads){const read=await agentReads;agentReads=null;log(read.every(Boolean)?'Agent read both documents':'Built-in reader used for '+read.filter(x=>!x).length+' document(s)')}
     const row=log('Matching claims and checking balances…');
     report=await calculate(inputs?{inputs,answers}:{answers});
     draft=report.letter;report.letter='';
@@ -89,6 +95,11 @@ async function runReview(isSample, updating=false){
 }
 $('review').onclick=()=>runReview(false);
 $('example').onclick=()=>runReview(true);
+const TRIES=[
+ {set:'difference',title:'Find a discrepancy',text:'A $312 bill, an insurer share of $84, and $20 already paid.',expect:'Expected: a $248.00 difference to ask billing about.',check:r=>r.amount===24800},
+ {set:'match',title:'Balances match',text:'A bill that already equals what the insurance statement says you owe.',expect:'Expected: “Balances match.” and nothing to dispute.',check:r=>r.amount===0&&r.reconciliation?.bill_balance===r.reconciliation?.remaining},
+ {set:'wrong',title:'Wrong documents',text:'The insurance statement belongs to a different patient.',expect:'Expected: a refusal that shows both names and no amount.',check:r=>r.amount===null&&/Taylor Morgan/.test(r.summary)&&/Jordan Lee/.test(r.summary)}];
+for(const t of TRIES){const card=make('div',undefined,document.querySelector('.tries'));card.className='try';make('h3',t.title,card);make('p',t.text,card);make('p',t.expect,card).className='exp';button('Run this example',card,()=>runReview(true,false,t.set))}
 function balanceChart(parent, amounts) {
  const bill = amounts.bill_balance;
  const share = amounts.remaining;
@@ -159,13 +170,41 @@ function nextStep(root, report) {
  }
  make('small', sample ? 'Sample message for preview.' : 'You decide whether to send it. Clawback sends nothing.', panel);
 }
+function working(root,r){
+ const c=r.reconciliation;if(!c||c.bill_balance-c.remaining!==c.difference)return;
+ const ev={};
+ for(const f of r.findings||[])for(const e of f.evidence||[]){
+  const role=/responsib/i.test(e.text)?'eob':/payment|paid/i.test(e.text)?'paid':/balance|due/i.test(e.text)?'bill':null;
+  const d=Number((String(e.doc_id).match(/(\d+)$/)||[])[1]);
+  if(role&&!ev[role]&&Array.isArray(e.bbox)&&views[d]?.[e.page||0])ev[role]={...e,src:views[d][e.page||0],doc:d}}
+ const card=make('section',undefined,root);card.className='working';make('h2','How we got this',card);
+ const line=make('p',undefined,card);line.className='formula';
+ const viewer=make('div',undefined,card);viewer.className='viewer';viewer.hidden=true;
+ const chips={};
+ const chip=(role,label,value)=>{const b=make('button',money(value),line);b.className='chip';b.setAttribute('aria-label',label+' '+money(value)+(ev[role]?', show on the document':''));b.title=ev[role]?'Show “'+label+'” on the document':label;
+  if(!ev[role]){b.className='chip plainchip';b.disabled=false;b.onclick=null;return}
+  chips[role]=b;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{const e=ev[role];for(const k in chips)chips[k].setAttribute('aria-pressed',String(k===role));viewer.replaceChildren();viewer.hidden=false;
+   make('div',(e.doc===0?'Medical bill':'Insurance statement')+' · '+label+': “'+e.text+'”',viewer).className='cap';
+   const pg=make('div',undefined,viewer);pg.className='pg';const img=make('img',undefined,pg);img.src=e.src;img.alt=(e.doc===0?'Medical bill':'Insurance statement')+' page with “'+e.text+'” highlighted';
+   const hl=make('div',undefined,pg);hl.className='hl';const [x0,y0,x1,y1]=e.bbox,p=.006;
+   hl.style.left=(Math.max(0,x0-p)*100)+'%';hl.style.top=(Math.max(0,y0-p)*100)+'%';hl.style.width=((x1-x0+2*p)*100)+'%';hl.style.height=((y1-y0+2*p)*100)+'%';
+   hl.scrollIntoView({block:'center'})}};
+ const txt=t=>line.append(' '+t+' ');
+ chip('bill','Bill balance',c.bill_balance);txt('−  (');chip('eob','Insurance patient responsibility',c.eob_responsibility);txt('−');chip('paid','Already paid',c.patient_paid);txt(')  =  '+money(c.difference));
+ if(c.eob_responsibility<c.patient_paid)make('small','Paid is above the insurer’s share, so the remaining share counts as $0.00.',card);
+ make('small',Object.keys(chips).length?'Select an amount to see where it was read on your document.':(sample&&!views.length?'This is the saved result. Use “Run this example” on the homepage to open each source on the page.':'These amounts come from your documents or your confirmation.'),card);
+}
 function show(r){
  $('start').hidden=true;const root=$('result');root.hidden=false;root.replaceChildren();
  button('Start a new review',root,()=>location.assign(location.pathname)).className='plain back';
  if(sample)make('div','Sample review',root).className='tag';
  make('h1',r.amount===null?r.title:r.amount===0?(r.reconciliation.bill_balance===r.reconciliation.remaining?'Balances match.':'No excess balance.'):'Your bill review',root);
  make('p',r.summary,root);
+ const t=TRIES.find(x=>x.set===demo);
+ if(sample&&t){const ok=!!t.check(r);const b=make('p',(ok?'✓ Matches the expected outcome. ':'✗ Different from the expected outcome. ')+t.expect.replace('Expected: ','Expected was: '),root);b.className='expect '+(ok?'ok':'bad')}
  if(r.reconciliation){const visual=make('div',undefined,root);visual.className='review-chart';balanceChart(visual,r.reconciliation)}
+ working(root,r);
  nextStep(root,r);
 
  if(r.reconciliation){const card=make('div',undefined,root);card.className='paper';make('h2','Balance breakdown',card);for(const [label,key] of [['Your share on the EOB','eob_responsibility'],['Already paid','patient_paid'],['Remaining share','remaining'],['Bill balance','bill_balance'],['Difference','difference']]){const row=make('div',undefined,card);row.className='sum';make('span',label,row);make('span',money(r.reconciliation[key]),row)}}
@@ -176,8 +215,8 @@ function show(r){
  if(r.reconciliation){const notes=details('Payments, refunds and due dates');make('p','This review counts '+money(r.reconciliation.patient_paid)+' in recorded payments. If your receipts show another amount, ask billing for an updated ledger before using the draft.',notes);make('p','A difference is a reason to ask billing for an explanation. Refund eligibility and payment deadlines need confirmation from the billing office. Check the due date on your bill.',notes);}
  if(r.questions?.length){const d=make('div',undefined,root);d.className='paper';make('h2','Check your documents',d);
  for(const q of r.questions){make('p',q.title,d);make('small',q.detail,d);
- const apply=async(changes)=>{for(const b of root.querySelectorAll('button'))b.disabled=true;try{Object.assign(answers,changes);await runReview(sample,true)}catch{show(r);make('p','Could not update this review. Start again.',root)}};
- if(q.key==='patient_paid'){const inp=make('input',undefined,d);inp.inputMode='decimal';inp.placeholder='0.00';inp.setAttribute('aria-label','Payment in dollars');button('Confirm payment',d,()=>{const cents=parseMoney(inp.value);if(cents!==null&&cents>=0){for(const k of Object.keys(answers.corrections||{}))if(k.endsWith(':patient_paid'))delete answers.corrections[k];apply({payments_confirmed:true,patient_paid:cents})}else{inp.setCustomValidity('Enter a dollar amount such as 20.00 or $1,000');inp.reportValidity();inp.setCustomValidity('')}})}
+ const apply=async(changes)=>{for(const b of root.querySelectorAll('button'))b.disabled=true;try{Object.assign(answers,changes);await runReview(sample,true,demo)}catch{show(r);make('p','Could not update this review. Start again.',root)}};
+ if(q.key==='patient_paid'){const inp=make('input',undefined,d);inp.inputMode='decimal';inp.placeholder='0.00';inp.setAttribute('aria-label','Payment in dollars');const err=make('small','',d);err.setAttribute('role','alert');err.className='fielderr';inp.oninput=()=>{err.textContent='';inp.removeAttribute('aria-invalid')};button('Confirm payment',d,()=>{const cents=parseMoney(inp.value);const msg=cents===null||cents<0?'Enter a dollar amount such as 20.00 or $1,000.':cents>1000000000?'That is above the $10,000,000 limit. Enter the amount you actually paid.':'';if(msg){err.textContent=msg;inp.setAttribute('aria-invalid','true');inp.focus();return}for(const k of Object.keys(answers.corrections||{}))if(k.endsWith(':patient_paid'))delete answers.corrections[k];apply({payments_confirmed:true,patient_paid:cents})})}
  else for(const c of q.choices){button(c.label,d,(ev)=>{if(q.key==='amounts_reviewed'&&c.value==='false'){for(const b of d.querySelectorAll('button'))b.disabled=true;make('p','Ask your provider or insurer for a sharper copy of the unclear pages (a PDF saved from their portal reads best), then start a new review.',d);button('Start a new review',d,()=>location.assign(location.pathname));return}apply({[q.key]:c.value==='true'?true:c.value==='false'?false:c.value})})}
  }}
  const checks=details('Comparison checks');for(const c of r.checks){make('h3',c.label,checks);make('p',c.detail,checks)}
@@ -241,7 +280,7 @@ function readingsPanel(root,r){
   }
   for(const b of root.querySelectorAll('button'))b.disabled=true;
   answers.corrections=corrections;
-  try{await runReview(sample,true)}catch{msg.textContent='Could not update this review. Start again.'}
+  try{await runReview(sample,true,demo)}catch{msg.textContent='Could not update this review. Start again.'}
  });
  go.className='recheck';
 }
@@ -251,3 +290,24 @@ if(new URLSearchParams(location.search).get('view')==='sample'){
   sample=true;tracker.hidden=true;show(report);
  }).catch(()=>status('The sample could not load. Try Run sample review.'));
 }
+function showTests(){
+ $('start').hidden=true;tracker.hidden=true;const root=$('result');root.hidden=false;root.replaceChildren();
+ button('Back to Clawback',root,()=>location.assign(location.pathname)).className='plain back';
+ make('h1','Test results',root);
+ make('p','What we tested, what passed, and what we do not claim. All documents are synthetic.',root);
+ fetch('tests.json').then(x=>x.json()).then(rows=>{
+  const s=make('div',undefined,root);s.className='stats';
+  for(const [n,l] of [['16/16','original challenge set (earlier release)'],[rows.filter(r=>r.conforming_ok).length+'/'+rows.length,'held-out cases, standard labels'],[rows.filter(r=>r.original_ok).length+'/'+rows.length,'held-out cases, labels as first written'],['0','wrong amounts in any run']]){const d=make('div',undefined,s);d.className='stat';make('b',n,d);make('span',l,d)}
+  const card=make('div',undefined,root);card.className='paper';make('h2','Held-out cases',card);
+  make('p','Ten new bill and statement pairs written after the app was built. Expected amounts were fixed by a stated rule (bill balance − max(insurer share − paid, 0)) before the first run.',card);
+  const t=make('table',undefined,card);t.className='tt';const hr=make('tr',undefined,make('thead',undefined,t));for(const h of ['Case','Tests','Expected','As first written','Standard labels'])make('th',h,hr);
+  const tb=make('tbody',undefined,t);
+  for(const r of rows){const tr=make('tr',undefined,tb);make('td',r.id,tr);make('td',r.what,tr);make('td',r.expected,tr);
+   for(const [o,k] of [[r.original,r.original_ok],[r.conforming,r.conforming_ok]]){const td=make('td',(k?'✓ ':'✗ ')+o,tr);td.className=k?'pass':'fail'}}
+  const n=make('div',undefined,root);n.className='paper';make('h2','How to read this',n);
+  for(const x of ['The four “first written” misses were safe: the app asked for details instead of giving a wrong amount. They came from field labels it did not yet recognise, which we then fixed.','Because we fixed the app after seeing those failures, the standard-label score is optimistic.','Not covered: rotated or blurry scans (refused with a message), currencies other than US dollars, more than one bill or statement at a time, real-world documents.','The AI service picks the next workflow step and reads each document into a review form. Every number it reads is checked against the page, and every amount is calculated by deterministic code.'])make('p',x,n);
+  const a=make('p','Run the live examples: ',n);const l=make('a','Try it',a);l.href='./#try';
+ }).catch(()=>make('p','Test results could not load.',root));
+ root.focus();window.scrollTo(0,0)
+}
+if(new URLSearchParams(location.search).get('view')==='tests')showTests();
