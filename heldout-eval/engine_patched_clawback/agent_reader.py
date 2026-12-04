@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from clawback.domain import Document, Identity, Line
 from clawback.ingest import IngestedDoc
-from clawback.reader import ev, from_visible
+from clawback.reader import ev, from_visible, page_amounts
 from clawback.textutil import clean_display, find_dates, find_money, fmt_money, is_valid_code, looks_like_injection
 
 FIELDS = {
@@ -174,6 +174,7 @@ def from_agent(visible: IngestedDoc, form: dict) -> Document:
     if not d.lines:
         d.complete = False
     d.issues = list(dict.fromkeys(d.issues))
+    d.page_amounts = page_amounts(visible, d.id)
     return d
 
 

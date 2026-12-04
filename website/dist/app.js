@@ -1192,11 +1192,15 @@ function readingsPanel(root, r) {
       const src = make("small", undefined, row);
       src.className = "source-line";
       const e = x.evidence;
-      if (e && e.source === "user")
-        src.textContent = "You entered this number.";
+      const onPage = e && (e.bbox[2] > 0 || e.bbox[3] > 0);
+      if (e && e.source === "user" && !onPage)
+        src.textContent =
+          "You entered this number. We did not find it printed on the page; check it for a typo.";
       else if (e) {
         src.textContent =
-          "Read from page " + (e.page + 1) + ": “" + e.text + "”";
+          e.source === "user"
+            ? e.text
+            : "Read from page " + (e.page + 1) + ": “" + e.text + "”";
         const pages = views[Number(d.id)];
         if (pages && pages[e.page]) {
           const show = make("button", "Show on page", row);
@@ -1224,7 +1228,35 @@ function readingsPanel(root, r) {
             show.textContent = "Hide page";
           };
         }
-      } else src.textContent = "Not found on the page.";
+      } else {
+        // Guided fallback: we could not find this number, so ask the user to point us to it.
+        src.textContent =
+          "We could not find this on your PDF. Find it on the page and type it here, then re-check.";
+        input.placeholder = "type it in";
+        input.classList.add("needs-entry");
+        const pages = views[Number(d.id)];
+        if (pages && pages.length) {
+          const show = make("button", "Show the page", row);
+          show.className = "plain";
+          let fig;
+          show.onclick = () => {
+            if (fig) {
+              fig.remove();
+              fig = null;
+              show.textContent = "Show the page";
+              return;
+            }
+            fig = make("figure", undefined, row);
+            fig.className = "page-hit";
+            pages.forEach((p, i) => {
+              const img = make("img", undefined, fig);
+              img.src = p;
+              img.alt = "Page " + (i + 1) + " of this document";
+            });
+            show.textContent = "Hide page";
+          };
+        }
+      }
       edits.push({ d, x, input });
     }
   }
@@ -1267,6 +1299,7 @@ function readingsPanel(root, r) {
     }
     for (const b of root.querySelectorAll("button")) b.disabled = true;
     answers.corrections = corrections;
+    answers.typed_confirmed = false; // a changed number must be confirmed afresh
     try {
       await runReview(sample, true, demo);
     } catch {

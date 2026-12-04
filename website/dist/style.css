@@ -1298,6 +1298,9 @@ details h3 {
   font-size: 11px;
   color: var(--muted);
 }
+.reading input.needs-entry {
+  border: 2px solid #e8590c;
+}
 .reading .plain {
   justify-self: start;
   font-size: 11px;

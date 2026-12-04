@@ -9,6 +9,7 @@ from collections import defaultdict
 from datetime import date
 from clawback.domain import Answers, Check, Document, Evidence, Finding, Question, Reconciliation, Report
 from clawback.identity import link_documents, normal, same, same_key, provider_match
+from clawback.reader import NEEDS_NUMBER
 from clawback.textutil import fmt_money, REPEAT_MODIFIERS
 
 SOURCES = [
@@ -45,7 +46,7 @@ def readings(d):
 
 
 def apply_corrections(documents, a):
-    notes = []
+    notes, unverified = [], []
     by_id = {d.id: d for d in documents}
     # One payment value: the answer to the payment question is written onto the bill first,
     # so the number editor shows it. An editor correction below then replaces it, and the
@@ -66,11 +67,26 @@ def apply_corrections(documents, a):
         if old == value:
             continue
         setattr(d, field, value)
-        d.evidence[field] = Evidence(doc_id=d.id, page=0, bbox=(0, 0, 0, 0), text=f"Entered by you: {fmt_money(value)}", source="user")
         label = dict(EDITABLE[d.kind])[field].lower()
+        who = "bill" if d.kind == "bill" else "insurance statement"
         was = fmt_money(old) if old is not None else "nothing"
-        notes.append(f"You corrected the {'bill' if d.kind == 'bill' else 'insurance statement'}'s {label} from {was} to {fmt_money(value)}.")
-    return notes
+        # Check the typed number against the page: it must be printed somewhere on this document.
+        hit = d.page_amounts.get(abs(value))
+        if field == "patient_paid":
+            # What you paid is your own record, not something the bill must print: no page check.
+            d.evidence[field] = Evidence(doc_id=d.id, page=0, bbox=(0, 0, 0, 0), text=f"Entered by you: {fmt_money(value)}", source="user")
+            notes.append(f"You corrected the {who}'s {label} from {was} to {fmt_money(value)}.")
+        elif hit:
+            d.evidence[field] = Evidence(
+                doc_id=d.id, page=hit.page, bbox=hit.bbox, source="user",
+                text=f"Entered by you: {fmt_money(value)}. Found on this line of the page: “{hit.text}”"[:700],
+            )
+            notes.append(f"You corrected the {who}'s {label} from {was} to {fmt_money(value)}. That amount is printed on the page.")
+        else:
+            d.evidence[field] = Evidence(doc_id=d.id, page=0, bbox=(0, 0, 0, 0), text=f"Entered by you: {fmt_money(value)}. Not found on the page.", source="user")
+            unverified.append(f"{fmt_money(value)} as the {who}'s {label}")
+            notes.append(f"You corrected the {who}'s {label} from {was} to {fmt_money(value)}. We could not find that amount on the page; you confirmed it.")
+    return notes, unverified
 
 
 def questions_for(kind):
@@ -95,6 +111,11 @@ def questions_for(kind):
             "One or more readings were hard to read. Compare them with your original pages, then confirm or ask for a clearer copy.",
             [("true", "I checked the readings"), ("false", "I need a clearer copy")],
         ),
+        "typed_confirmed": (
+            "Is the number you typed exactly what is printed?",
+            "We could not find a number you typed anywhere on that document. Check it for a typo against the page. To change it, edit it under “Check the numbers we read”.",
+            [("true", "Yes, it is printed exactly like that"), ("false", "No, let me fix it")],
+        ),
         "patient_paid": (
             "How much have you already paid toward this bill?",
             "The insurer’s statement may not subtract payments you made directly to the provider. Enter 0.00 if none.",
@@ -109,7 +130,13 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
     a, today = answers or Answers(), as_of or date.today()
     # Work on copies so a correction can be undone by simply not sending it again.
     documents = [d.model_copy(deep=True) for d in documents]
-    corrected = apply_corrections(documents, a)
+    corrected, unverified = apply_corrections(documents, a)
+    for d in documents:
+        if d.kind == "eob" and not d.lines and d.total is not None and d.responsibility is not None and any(i.startswith(NEEDS_NUMBER) for i in d.issues):
+            # The user supplied the numbers we could not find: replace the prompt with the totals-only note.
+            d.issues = [i for i in d.issues if not i.startswith(NEEDS_NUMBER)] + [
+                "This statement lists totals only, so individual services were not compared. Confirm the amounts."
+            ]
     r = Report(
         status="incomplete",
         title="A little more information is needed",
@@ -172,16 +199,35 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
     arithmetic_checks(bill, r)
     duplicate_checks(bill, r)
     date_checks(documents, today, r)
-    unread = [d for d in [bill, *eobs] if not d.lines]
+    # A statement with no service rows is still usable when its total billed and patient share are known,
+    # whether we read them from its summary box or the user typed them in.
+    unread = [d for d in [bill, *eobs] if not d.lines and not (d.kind == "eob" and d.total is not None and d.responsibility is not None)]
     if eobs and unread:
         # Our reading failed. Say so; never present it as a mismatch or ask for documents the user already gave us.
         who = " and the ".join("insurance statement" if d.kind == "eob" else "bill" for d in unread)
         r.status, r.title = "incomplete", f"We couldn't read the service rows on the {who}"
-        r.summary = (
-            f"This is a reading problem on our side, not a sign that your documents don't match. "
-            "Check the numbers we did read below, or try a PDF downloaded from the provider's or insurer's website."
-        )
-        r.next_action = "Check the numbers below, or upload a PDF downloaded from the website instead of a scan."
+        need = [
+            label
+            for d in unread
+            if d.kind == "eob"
+            for value, label in ((d.total, "the total billed"), (d.responsibility, "your share (patient responsibility)"))
+            if value is None
+        ]
+        if need and all(d.kind == "eob" for d in unread):
+            # Guided fallback: name the missing number(s) and ask the user to point us to them.
+            which = " and ".join(dict.fromkeys(need))
+            r.title = "We need you to point us to a number on the insurance statement"
+            r.summary = (
+                f"This is a reading problem on our side, not a sign that your documents don't match. We could not find {which}. "
+                "Find it on your statement and type it in under “Check the numbers we read” below, then press “Re-check with my corrections”."
+            )
+            r.next_action = f"Type in {which} from your insurance statement below, then re-check."
+        else:
+            r.summary = (
+                f"This is a reading problem on our side, not a sign that your documents don't match. "
+                "Check the numbers we did read below, or try a PDF downloaded from the provider's or insurer's website."
+            )
+            r.next_action = "Check the numbers below, or upload a PDF downloaded from the website instead of a scan."
         r.checks.append(Check(key="linkage", label="Match the documents", status="blocked", detail=f"Could not check: no service rows were read on the {who}."))
         return finish(r, bill)
     link = link_documents(bill, eobs, a)
@@ -242,6 +288,17 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
             r.title = "We couldn't read the medical bill clearly"
             r.summary = "We couldn't read the medical bill clearly. Upload a sharper, upright copy."
             r.next_action = "Upload a sharper, upright copy of the bill."
+            return finish(r, bill)
+        differ = [e for e in eobs if not e.lines and e.total is not None and e.responsibility is not None and e.total != bill.total]
+        if link.status == "blocked" and bill.lines and differ:
+            # Totals-only statement whose billed total is not the bill's: say so with both numbers.
+            r.title = "The bill and the insurance statement show different totals"
+            r.summary = (
+                f"The bill's total charges are {fmt_money(bill.total) if bill.total is not None else 'not shown'}, but the insurance statement's total billed is {fmt_money(differ[0].total)}. "
+                "The statement lists totals only, so we need these to agree before comparing what you owe. "
+                "Check both numbers under “Check the numbers we read”; if they are right, the statement may be for a different claim or only part of this bill."
+            )
+            r.next_action = "Check the two totals below. If they are right, ask your insurer for the statement that covers this whole bill."
             return finish(r, bill)
         if link.status == "blocked" and bc_ and not ec_:
             # The statement has no service rows we could read: a reading problem, not a mismatch.
@@ -324,6 +381,19 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
         blockers.append("Some extracted readings or document versions need your confirmation.")
     elif any(d.issues for d in [bill, *eobs]):
         assumptions.append("You reviewed the extracted readings and document versions.")
+    if unverified and not a.typed_confirmed:
+        # A typed-in number that is not printed on the page is not used until the user re-confirms it.
+        q = questions_for("typed_confirmed")
+        q.detail = f"You typed {'; '.join(unverified)}. " + q.detail
+        r.questions.append(q)
+        blockers.append(f"A number you typed was not found on the page ({'; '.join(unverified)}). Check it for a typo, or confirm it is printed exactly like that.")
+    over = [e for e in eobs if e.total is not None and e.responsibility is not None and e.total >= 0 and e.responsibility > e.total]
+    if over:
+        # Always wrong, however it was obtained: a patient share cannot exceed the amount billed.
+        blockers.append(
+            f"The insurance statement's patient share ({fmt_money(over[0].responsibility)}) is larger than its total billed ({fmt_money(over[0].total)}), which cannot be right. "
+            "Check both numbers under “Check the numbers we read”."
+        )
     if any(e.status == "denied" for e in eobs):
         blockers.append(
             "The insurance statement shows this claim as denied, so the ordinary comparison cannot establish what you owe. Ask your insurer why it was denied and what you can do next; ask the provider whether it is billing you while that is open."

@@ -68,6 +68,9 @@ class Document(Record):
     evidence: dict[str, Evidence] = Field(default_factory=dict)
     reviewed: bool = False
     complete: bool = True
+    # Every dollar amount printed on the document (cents -> the line it is on). Used only to check a
+    # number the user types in against the page; never used to choose a number.
+    page_amounts: dict[int, Evidence] = Field(default_factory=dict)
 
 
 class Answers(Record):
@@ -80,6 +83,8 @@ class Answers(Record):
     patient_paid: int | None = Field(default=None, ge=0, le=MAX_CENTS)
     # Numbers the user corrected after checking them against the page: "<doc_id>:<field>" -> cents.
     corrections: dict[str, int] = Field(default_factory=dict, max_length=20)
+    # The user confirmed typed-in numbers that we could not find printed on the page.
+    typed_confirmed: bool = False
 
 
 class Finding(Record):
@@ -103,7 +108,7 @@ class Check(Record):
 
 
 class Question(Record):
-    key: Literal["same_claim", "final_eob", "network", "amounts_reviewed", "patient_paid"]
+    key: Literal["same_claim", "final_eob", "network", "amounts_reviewed", "patient_paid", "typed_confirmed"]
     title: str
     detail: str
     choices: list[dict[str, str]] = Field(default_factory=list)
