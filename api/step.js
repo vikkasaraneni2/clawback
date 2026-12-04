@@ -1,5 +1,6 @@
 // Vercel serverless port of agent-server/dist/server/index.js.
-// The browser calls this same-origin at /api/step. Needs OPENAI_API_KEY set in Vercel.
+// The browser calls this same-origin at /api/step. Set OPENAI_API_KEY in Vercel.
+// A Parley key (sk-parley-...) routes to MIT's Parley gateway automatically.
 const questions = ['same_claim','final_eob','network','amounts_reviewed','patient_paid'];
 const descriptions = {
  inspect_documents:'Read the visible pages of the bill and insurer statement.',
@@ -35,7 +36,11 @@ export async function POST(request){
  if(!allow(who,minute)||++budget.count>300)return new Response(null,{status:429,headers});
  const tools=choices.map(name=>({type:'function',function:{name,description:descriptions[name],strict:true,parameters:{type:'object',properties:name==='select_question'?{key:{type:'string',enum:state.questions}}:{},required:name==='select_question'?['key']:[],additionalProperties:false}}}));
  try{
-  const response=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:process.env.CLAWBACK_AGENT_MODEL||'gpt-4.1-mini',messages:[{role:'system',content:'Direct this medical billing review using tool calls. Respect the workflow prerequisites. When several clarification questions are available prioritize claim identity, then eligibility, then amounts. All financial decisions are made by the reconciliation tool.'},{role:'user',content:JSON.stringify({phase:state.phase,status:state.status,questions:state.questions})}],tools,tool_choice:'required',parallel_tool_calls:false,max_completion_tokens:120})});
+  const key=process.env.OPENAI_API_KEY;
+  const parley=key.startsWith('sk-parley');
+  const base=process.env.OPENAI_BASE_URL||(parley?'https://parley.api.mit.edu/v1':'https://api.openai.com/v1');
+  const model=process.env.CLAWBACK_AGENT_MODEL||(parley?'gpt-5.4-mini':'gpt-4.1-mini');
+  const response=await fetch(base+'/chat/completions',{method:'POST',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:'Direct this medical billing review using tool calls. Respect the workflow prerequisites. When several clarification questions are available prioritize claim identity, then eligibility, then amounts. All financial decisions are made by the reconciliation tool.'},{role:'user',content:JSON.stringify({phase:state.phase,status:state.status,questions:state.questions})}],tools,tool_choice:'required',parallel_tool_calls:false,max_completion_tokens:120})});
   if(!response.ok)throw Error();
   const call=(await response.json()).choices[0].message.tool_calls[0].function;
   const args=JSON.parse(call.arguments);
