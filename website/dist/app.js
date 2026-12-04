@@ -27,6 +27,7 @@ for(const [i,title] of ['Medical bill','Insurance statement'].entries()){
  input.onchange=()=>{let f=input.files[0];status('');if(f&&(!f.size||f.size>10*1024*1024)){status('Choose a nonempty PDF under 10 MB.');input.value='';f=null}files[i]=f;desc.textContent=f?.name||(i?'Explanation of benefits (EOB)':'Itemized bill from your provider');pick.textContent=f?'Replace':'Choose PDF';rm.hidden=!f;$('review').disabled=!files.every(Boolean)};
 }
 for(const [id,target] of [['nav-try','try'],['nav-how','how']])$(id).onclick=e=>{e.preventDefault();if(!$('start').hidden)$(target).scrollIntoView();else location.assign(location.pathname+'#'+target)};
+$('see-evidence').onclick=()=>runReview(true);
 $('hero-review').onclick=()=>{$('intake').scrollIntoView();$('intake').focus()};
 $('privacy').onclick=()=>document.querySelector('dialog').showModal();$('close').onclick=()=>document.querySelector('dialog').close();
 function lock(value){busy=value;for(const node of document.querySelectorAll('#start input,#start button'))node.disabled=value;$('review').disabled=value||!files.every(Boolean)}

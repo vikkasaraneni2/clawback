@@ -1,4 +1,4 @@
-# Clawback v4 (shareable build)
+# Clawback v9 (shareable build)
 
 [Open Clawback](https://clawback-bill-review.bsmilen.chatgpt.site/) · [View the completed sample](https://clawback-bill-review.bsmilen.chatgpt.site/?view=sample)
 
@@ -37,3 +37,6 @@ The original local report recorded 15/16 frozen cases passing. An earlier hosted
 - The agent reads each document (`api/read.js`): it fills in the review form and names the line each value came from. `agent_reader.py` uses a value only if it is printed on that line; otherwise the built-in rules are used. Uses the same `OPENAI_API_KEY`; optional `CLAWBACK_READER_MODEL`.
 - Names are compared by their words (order, initials, "(In-network)" ignored); a matching claim number or a member-ID difference leads to a question instead of a stop.
 - A reading failure is reported as one ("We couldn't read the service rows"), not as a document mismatch; checks with nothing to check say "Could not check"; duplicates name the code, date and amount; the insurer payment on the bill is compared with the insurance statement.
+
+## v9 changes
+- Interface restyled to the supplied visual reference: header with the Clawback mark, "Clarity for medical bills" hero with the coastal photograph and synthetic $248 card, three-step strip with icons, outcome cards for the three examples, sage evidence panel beside a white result card, footer with photo credit ("Photo by Valentin on Unsplash"; no institutional affiliation implied). Self-hosted assets in website/dist/assets; no font or CDN requests.
