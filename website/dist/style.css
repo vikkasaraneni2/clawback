@@ -2573,7 +2573,8 @@ body:has(#start:not([hidden])):not(.reviewing) .header-cta {
   aspect-ratio: 4;
   overflow: hidden;
   background: #fafaf6;
-  border: 1px solid #dcdcd5;
+  border: 0;
+  box-shadow: 0 0 0 1px #dcdcd5;
   border-radius: 4px;
 }
 .source-focus img {
@@ -2588,7 +2589,9 @@ body:has(#start:not([hidden])):not(.reviewing) .header-cta {
 .focus-marker {
   position: absolute;
   background: #d4bd8d30;
-  border: 1px solid #a48c5e;
+  border: 0;
+  border-left: 2px solid #a48c5e;
+  pointer-events: none;
   opacity: 0;
 }
 .source-focus.loaded .focus-marker {
@@ -2600,14 +2603,30 @@ body:has(#start:not([hidden])):not(.reviewing) .header-cta {
   font-size: 12px;
 }
 .source-document {
-  margin: 12px 0 0;
-  padding: 10px 0;
+  margin: 0;
+  padding: 0;
 }
-.source-document summary {
+.source-zoom summary {
   font-size: 12px;
 }
 .source-document .pg {
-  margin-top: 15px;
+  margin: 0 auto;
+  max-width: 390px;
+}
+.source-document .hl {
+  border: 0;
+  border-left: 2px solid #a48c5e;
+  background: #d4bd8d38;
+}
+.source-zoom {
+  margin: 16px 0 0;
+  padding: 12px 0;
+}
+.source-zoom[open] .source-focus {
+  margin-top: 16px;
+}
+.present .source-document .pg {
+  max-width: min(100%, 35vh);
 }
 .source-pane .source-caption {
   margin: 8px 0 0;

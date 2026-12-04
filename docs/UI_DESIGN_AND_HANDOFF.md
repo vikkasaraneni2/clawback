@@ -82,3 +82,7 @@ To regenerate the inputs after changing any sample PDF, run `python scripts/prep
 The calculation worker warms after the homepage loads (unless data saving is enabled), without loading private documents or making model requests. Subsequent examples reset its document state. Cancelling or failing a worker discards it; retry starts a fresh worker. Cached completed reviews live only in tab memory. The saved-review route uses prerendered original sample pages and remains separately labelled.
 
 For the short stage walkthrough, open “Find a discrepancy,” enable Presentation view, select the $84 patient share to show the source, and correct the recorded payment to $30. The difference becomes $258 and the remaining share $54, with the user correction labelled. “Explore a completed review” remains a clearly identified saved fallback.
+
+## Source-page visibility correction
+
+The original document page is visible by default for every amount selection. Magnification is optional below it. The next step sits under the calculation so the full document stays in view. Highlighting uses a translucent wash and left-edge marker rather than a border through the text. The crop frame has no layout border, keeping page-image and overlay coordinates aligned.

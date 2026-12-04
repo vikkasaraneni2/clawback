@@ -982,10 +982,8 @@ function working(root, r, side) {
         side,
       );
       make("div", label + ": “" + e.text + "”", side).className = "cap";
-      sourceFocus(side, e.src, e.bbox, e.text);
-      const full = make("details", undefined, side);
+      const full = make("div", undefined, side);
       full.className = "source-document";
-      make("summary", "See the full original page", full);
       const pg = make("div", undefined, full);
       pg.className = "pg";
       const img = make("img", undefined, pg);
@@ -1003,6 +1001,10 @@ function working(root, r, side) {
       hl.style.top = Math.max(0, y0 - p) * 100 + "%";
       hl.style.width = (x1 - x0 + 2 * p) * 100 + "%";
       hl.style.height = (y1 - y0 + 2 * p) * 100 + "%";
+      const zoom = make("details", undefined, side);
+      zoom.className = "source-zoom";
+      make("summary", "Magnify the selected line", zoom);
+      sourceFocus(zoom, e.src, e.bbox, e.text);
       make(
         "p",
         "Select another figure to see where it appears on the original document.",
@@ -1232,7 +1234,7 @@ function show(r) {
   }
   working(root, r, source);
   side.hidden = source.hidden;
-  nextStep(side.hidden ? root : side, r);
+  nextStep(root, r);
 
   if (r.reconciliation) {
     const card = make("div", undefined, root);
