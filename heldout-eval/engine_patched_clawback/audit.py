@@ -5,10 +5,11 @@ possibly overlapping flags. A missing prerequisite produces no headline.
 """
 
 from __future__ import annotations
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date
+from clawback import ledger
 from clawback.domain import Answers, Check, Document, Evidence, Finding, Question, Reconciliation, Report
-from clawback.identity import link_documents, normal, same, same_key, provider_match
+from clawback.identity import active_lines, link_documents, normal, same, same_key, provider_match
 from clawback.reader import NEEDS_NUMBER
 from clawback.textutil import fmt_money, REPEAT_MODIFIERS
 
@@ -89,7 +90,7 @@ def apply_corrections(documents, a):
     return notes, unverified
 
 
-def questions_for(kind):
+def questions_for(kind, detail=None):
     data = {
         "same_claim": (
             "Do these documents concern the same patient, provider and claim?",
@@ -122,7 +123,8 @@ def questions_for(kind):
             [],
         ),
     }
-    title, detail, choices = data[kind]
+    title, default, choices = data[kind]
+    detail = detail or default
     return Question(key=kind, title=title, detail=detail, choices=[{"value": v, "label": l} for v, l in choices])
 
 
@@ -231,8 +233,19 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
         r.checks.append(Check(key="linkage", label="Match the documents", status="blocked", detail=f"Could not check: no service rows were read on the {who}."))
         return finish(r, bill)
     link = link_documents(bill, eobs, a)
+    variances = ledger.compare(bill, eobs) if link.status == "matched" else []
     if link.status == "matched":
-        payment_check(bill, eobs, r)
+        r.findings.extend(ledger.findings(variances, bill))
+        r.checks.append(
+            Check(
+                key="ledger",
+                label="Compare the bill's entries with the statement",
+                status="needs_review" if variances else "passed",
+                detail=" ".join(ledger.explain(v) for v in variances) + ledger.net_note(variances)
+                if variances
+                else "Charges, insurance payment and discount on the bill agree with the statement wherever both show them.",
+            )
+        )
     r.checks.append(
         Check(
             key="linkage",
@@ -323,7 +336,12 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
                 for e in eobs
             )
             if diffs and same_party:
-                r.title = "The bill and the insurance statement disagree on specific lines"
+                only_repeats = len(diffs) == len(repeated_rows(bill, eobs)[0])
+                r.title = (
+                    "The bill lists a service more times than the insurance statement"
+                    if only_repeats
+                    else "The bill and the insurance statement disagree on specific lines"
+                )
                 r.summary = (
                     "The patient and provider match, but these lines differ between the two documents: "
                     + "; ".join(diffs[:6])
@@ -377,7 +395,7 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
         blockers.extend(dict.fromkeys(hard))
         hard_msg = " ".join(dict.fromkeys(hard))
     elif any(d.issues and not d.reviewed for d in [bill, *eobs]) and not a.amounts_reviewed:
-        r.questions.append(questions_for("amounts_reviewed"))
+        r.questions.append(questions_for("amounts_reviewed", readings_to_check([bill, *eobs])))
         blockers.append("Some extracted readings or document versions need your confirmation.")
     elif any(d.issues for d in [bill, *eobs]):
         assumptions.append("You reviewed the extracted readings and document versions.")
@@ -542,11 +560,40 @@ def audit(documents: list[Document], answers: Answers | None = None, as_of: date
             ),
         )
         r.next_action = "Review the evidence, then prepare the billing inquiry."
-    else:
-        r.title = "The balances agree" if bill.balance == remaining else "The bill is below the remaining patient share"
-        r.summary = "This comparison found no excess balance. It does not establish that every billed service or coverage decision is correct."
-        r.next_action = "Keep the documents. Review any separate questions listed below."
+        if variances:
+            r.summary += " Separately, " + "; ".join(ledger.headline(v) for v in variances) + "." + ledger.net_note(variances)
+        return finish(r, bill)
+    short = ledger.underbilled(bill.balance, remaining, evidence(bill, "balance"))
+    if short:
+        r.findings.append(short)
+    clauses = [ledger.headline(v) for v in variances]
+    if short:
+        clauses.insert(0, f"the bill asks for {fmt_money(short.amount)} less than you owe")
+    # The page shows this title as the heading when there is no excess, so a clean result keeps its short form.
+    base = "Balances match" if bill.balance == remaining else "No excess balance"
+    r.title = f"{base}, but {join_clauses(clauses)}" if clauses else base + "."
+    r.summary = "This comparison found no excess balance. It does not establish that every billed service or coverage decision is correct."
+    if short:
+        r.summary = short.explanation + " " + r.summary
+    if variances:
+        r.summary += " " + " ".join(ledger.explain(v) for v in variances) + ledger.net_note(variances)
+    r.next_action = (
+        "Ask billing to correct the entries below and send an updated ledger."
+        if variances
+        else "Keep the documents. Review any separate questions listed below."
+    )
     return finish(r, bill)
+
+
+def join_clauses(clauses):
+    return clauses[0] if len(clauses) == 1 else ", ".join(clauses[:-1]) + " and " + clauses[-1]
+
+
+def readings_to_check(documents):
+    """The specific readings behind the confirmation question, so the user knows what to compare."""
+    names = {"bill": "Bill", "eob": "Insurance statement"}
+    items = [f"{names.get(d.kind, 'Document')}: {issue}" for d in documents if not d.reviewed for issue in d.issues]
+    return " ".join(list(dict.fromkeys(items))[:3]) or None
 
 
 def arithmetic_checks(bill, r):
@@ -717,7 +764,7 @@ def finish(r: Report, bill: Document | None):
         if recipient:
             r.recipient = recipient
         return r
-    elif r.findings:
+    elif any(f.level == "review" for f in r.findings):
         body = "\n\nPlease explain the service entries identified below and provide the corresponding account ledger."
     else:
         r.letter = ""
@@ -767,10 +814,36 @@ def missing_info_letter(r, provider):
     ]
     recipient = " and ".join(names[w] for w in ("provider", "insurer") if asks[w])
     return "\n\n---\n\n".join(parts), recipient
+def repeated_rows(bill, eobs):
+    """Bill rows printed more times than the statement lists that exact service (same date, code,
+    units and charge). Returns the descriptions and the bill rows left once the extra copies are set aside."""
+    row = lambda x: (x.date, x.code or normal(x.description), tuple(sorted(x.modifiers)), x.units, x.charge)
+    on_statement = Counter(row(x) for e in eobs for x in active_lines(e.lines))
+    seen, kept, out = Counter(), [], []
+    for x in active_lines(bill.lines):
+        seen[row(x)] += 1
+        if on_statement[row(x)] and seen[row(x)] > on_statement[row(x)]:
+            continue
+        kept.append(x)
+    for k, n in seen.items():
+        listed = on_statement[k]
+        if listed and n > listed and not set(k[2]) & REPEAT_MODIFIERS:
+            times = {1: "once", 2: "twice"}
+            date = k[0].isoformat() if k[0] else "the same date"
+            out.append(
+                f"{k[1]} on {date} ({fmt_money(k[4])}) is billed {times.get(n, f'{n} times')}; "
+                f"the statement lists it {times.get(listed, f'{listed} times')}, so the bill may include "
+                f"{fmt_money(k[4] * (n - listed))} for a repeated charge"
+            )
+    return out, kept
+
+
 def line_differences(bill, eobs):
     """Name the specific lines on which the bill and the statement disagree."""
-    out = []
+    out, kept = repeated_rows(bill, eobs)
+    bill = bill.model_copy(update={"lines": kept})
     key = lambda x: x.code or normal(x.description)
+
 
     def by_code(lines):
         d = {}
@@ -799,41 +872,6 @@ def line_differences(bill, eobs):
     for code in sorted(set(e) - set(b)):
         out.append(f"{code} is on the statement but not on the bill")
     return out
-
-
-def payment_check(bill, eobs, r):
-    """Compare the insurance payment the bill credits with what the statement says the plan paid."""
-    def plan_total(e):
-        if e.insurance_paid is not None:
-            return e.insurance_paid
-        vals = [getattr(x, "plan_paid", None) for x in e.lines]
-        return sum(vals) if vals and all(v is not None for v in vals) else None
-
-    paid = [plan_total(e) for e in eobs]
-    if bill.insurance_paid is None or not paid or any(p is None for p in paid):
-        return
-    total = sum(paid)
-    if total != bill.insurance_paid:
-        r.findings.append(
-            Finding(
-                id="insurance-payment",
-                kind="insurance_payment",
-                level="review",
-                title="The insurance payment on the bill differs from the statement",
-                amount=abs(bill.insurance_paid - total),
-                explanation=f"The bill credits {fmt_money(bill.insurance_paid)} from insurance; the statement says the plan paid {fmt_money(total)}.",
-                evidence=evidence(bill, "insurance_paid"),
-                action="Ask billing which insurance payment is correct and for an updated ledger.",
-            )
-        )
-        r.checks.append(
-            Check(
-                key="insurance_payment",
-                label="Check the insurance payment",
-                status="needs_review",
-                detail=f"The bill credits {fmt_money(bill.insurance_paid)} from insurance; the statement says the plan paid {fmt_money(total)}.",
-            )
-        )
 
 
 def mismatch_details(bill, eobs):

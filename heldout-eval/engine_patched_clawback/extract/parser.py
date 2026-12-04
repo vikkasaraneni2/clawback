@@ -67,7 +67,9 @@ _BILL_SUMMARY = [
 
 EOB_COLUMNS = [
     ("billed_cents", re.compile(r"billed|charged|charges?\b", re.I)),
-    ("allowed_cents", re.compile(r"allowed|plan\s+discount|negotiated|approved", re.I)),
+    ("allowed_cents", re.compile(r"allowed|negotiated|approved", re.I)),
+    # A discount column is billed minus allowed, not the allowed amount: it is converted below.
+    ("discount_cents", re.compile(r"discount|savings", re.I)),
     ("plan_paid_cents", re.compile(r"plan\s+paid|paid\s+by\s+plan|we\s+paid|plan\s+pays|insurance\s+(?:paid|pays)|insurer\s+paid|payer\s+paid", re.I)),
     ("deductible_cents", re.compile(r"deductible", re.I)),
     ("copay_cents", re.compile(r"co-?pay", re.I)),
@@ -536,7 +538,10 @@ def parse_document(doc: IngestedDoc, ref: RefData) -> ParseResult:
                     modifiers=row["mods"],
                     units=row["units"],
                     billed_cents=vals.get("billed_cents", 0),
-                    allowed_cents=vals.get("allowed_cents", 0),
+                    allowed_cents=vals.get(
+                        "allowed_cents",
+                        vals.get("billed_cents", 0) - vals["discount_cents"] if "discount_cents" in vals else 0,
+                    ),
                     plan_paid_cents=vals.get("plan_paid_cents", 0),
                     deductible_cents=vals.get("deductible_cents", 0),
                     copay_cents=vals.get("copay_cents", 0),

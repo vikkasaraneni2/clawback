@@ -29,6 +29,27 @@ function parseMoney(text) {
     Number(whole.replace(/,/g, "")) * 100 + Number(frac.padEnd(2, "0"));
   return open || minusA || minusB ? -cents : cents;
 }
+// Model calls carry a short-lived token from /api/session. Without one they are refused and the
+// review continues with the built-in reader and steps, as it does when the model is unavailable.
+let sessionToken = null;
+function apiToken() {
+  if (!sessionToken)
+    sessionToken = fetch("/api/session", {
+      method: "POST",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      signal: AbortSignal.timeout(8000),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => j?.token || null)
+      .catch(() => null)
+      .then((token) => {
+        // Renew before the ten-minute expiry, and retry next time if none was issued.
+        setTimeout(() => (sessionToken = null), token ? 8 * 60 * 1000 : 0);
+        return token;
+      });
+  return sessionToken.then((token) => (token ? { "X-Clawback-Token": token } : {}));
+}
 const files = [null, null];
 let engine,
   views = [],
@@ -92,8 +113,11 @@ async function fetchForRun(url, options, timeout, signal) {
   else signal.addEventListener("abort", abort, { once: true });
   const timer = setTimeout(abort, timeout);
   try {
+    // Model routes need the short-lived token from /api/session (added by the final merged build).
+    const headers = { ...(options.headers || {}), ...(url.startsWith("/api/") ? await apiToken() : {}) };
     const response = await fetch(url, {
       ...options,
+      headers,
       signal: controller.signal,
     });
     if (!response.ok) throw Error("Service unavailable");
@@ -1002,7 +1026,10 @@ function show(r) {
   ).className = "tag";
   make(
     "h1",
-    r.amount === null
+    // With no excess, the engine's title leads when the bill's entries differ from the statement or the bill asks for less than is owed.
+    r.amount === null ||
+      (r.amount === 0 &&
+        r.findings.some((f) => f.kind.startsWith("ledger_") || f.kind === "underbilled"))
       ? r.title
       : r.amount === 0
         ? r.reconciliation.bill_balance === r.reconciliation.remaining

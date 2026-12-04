@@ -32,6 +32,10 @@ amounts holds summary amounts only, never service-row amounts:
 rows: one entry per service line in the itemized table, never a totals row. For a bill, billed is the line's charge and unit_price is a separate per-unit price if printed. For an EOB, billed, allowed, plan_paid and your_share are that row's columns.
 claim_status: final only if the claim is shown as processed, paid or final; denied if denied; pending if pending or in process; otherwise unknown.
 network: as printed, otherwise unknown.`;
+import { client, limiter, sameOrigin, TOKEN_TTL_MS, verify } from './_auth.js';
+
+// A review reads two documents; a token allows 12 reads over its life. 1000 reads per day per instance.
+const perToken = limiter(12, TOKEN_TTL_MS), daily = limiter(1000, 24 * 60 * 60 * 1000);
 const clients = new Map();
 function allow(id, minute) {
  if (clients.size > 5000) clients.clear();
@@ -42,8 +46,11 @@ function allow(id, minute) {
 
 export async function POST(request) {
  const headers = { 'Cache-Control': 'no-store' };
- if (request.headers.get('Origin') !== new URL(request.url).origin) return new Response(null, { status: 403, headers });
+ if (!sameOrigin(request)) return new Response(null, { status: 403, headers });
  if (!process.env.OPENAI_API_KEY) return Response.json({ error: 'Model unavailable' }, { status: 503, headers });
+ // A token from /api/session is required: an Origin header alone can be forged by any script.
+ const session = await verify(request);
+ if (!session) return new Response(null, { status: 403, headers });
  const raw = await request.text();
  if (raw.length > 120000) return new Response(null, { status: 413, headers });
  let body;
@@ -51,8 +58,8 @@ export async function POST(request) {
  const lines = body?.lines;
  if (!Array.isArray(lines) || !lines.length || lines.length > 600 || !lines.every(l => typeof l === 'string' && l.length <= 300))
   return new Response(null, { status: 400, headers });
- const who = (request.headers.get('X-Forwarded-For') || 'anon').split(',')[0].trim();
- if (!allow(who, Math.floor(Date.now() / 60000))) return new Response(null, { status: 429, headers });
+ if (!allow(client(request), Math.floor(Date.now() / 60000)) || !perToken(session) || !daily('all'))
+  return new Response(null, { status: 429, headers });
  try {
   const key = process.env.OPENAI_API_KEY, parley = key.startsWith('sk-parley');
   const base = process.env.OPENAI_BASE_URL || (parley ? 'https://parley.api.mit.edu/v1' : 'https://api.openai.com/v1');

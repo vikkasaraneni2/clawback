@@ -134,10 +134,8 @@ def from_agent(visible: IngestedDoc, form: dict) -> Document:
         )
         if line.conf < 75:
             d.issues.append("At least one service row is difficult to read. " + CHECK)
-        if kind == "eob" and None not in (money["allowed"], money["plan_paid"], money["your_share"]):
-            if money["allowed"] != money["plan_paid"] + money["your_share"]:
-                d.issues.append("An insurance row doesn't add up: plan paid plus your share differs from the allowed amount. " + CHECK)
 
+    discount_as_allowed(d, visible)
     if dropped:
         d.issues.append(f"{dropped} reading(s) could not be confirmed on the page and were left out. " + CHECK)
 
@@ -178,12 +176,38 @@ def from_agent(visible: IngestedDoc, form: dict) -> Document:
     return d
 
 
+def discount_as_allowed(d: Document, visible: IngestedDoc) -> None:
+    """The form has no discount field, so a "Plan Discount" column arrives as the allowed amount.
+    Read it as a discount only when the page names one and every row's arithmetic says so
+    (billed minus the value equals plan paid plus your share); then check each row as usual."""
+    rows = [x for x in d.lines if None not in (x.allowed, x.plan_paid, x.responsibility)]
+    if (
+        d.kind == "eob"
+        and rows
+        and len(rows) == len(d.lines)
+        and re.search(r"discount|savings", visible.text, re.I)
+        and all(x.charge - x.allowed == x.plan_paid + x.responsibility for x in rows)
+        and not all(x.allowed == x.plan_paid + x.responsibility for x in rows)
+    ):
+        for x in rows:
+            x.allowed = x.charge - x.allowed
+    if d.kind == "eob" and any(x.allowed != x.plan_paid + x.responsibility for x in rows):
+        d.issues.append("An insurance row doesn't add up: plan paid plus your share differs from the allowed amount. " + CHECK)
+
+
 def read(visible: IngestedDoc, form: dict | None) -> Document:
-    """Use the agent's checked reading when it found service rows; otherwise the built-in rules."""
+    """Use the agent's checked reading when it found service rows, or a statement's printed totals;
+    otherwise the built-in rules."""
     if form:
         try:
             d = from_agent(visible, form)
             if d.lines:
+                return d
+            if d.kind == "eob" and d.total is not None and d.responsibility is not None:
+                # Totals-only statement (a summary box or a sentence): each amount is already checked
+                # against its line. The linker compares it by claim and total billed; the user confirms it.
+                d.complete = True
+                d.issues.append("This statement lists totals only, so individual services were not compared. Confirm the amounts.")
                 return d
         except Exception:
             pass
